@@ -65,11 +65,9 @@ def page(path, title, desc, body, crumbs=None, ld=None, js=""):
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}">
 <meta name="theme-color" content="#0B6E5C">
 <link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{BASE}/assets/style.css?v=5">
+<link rel="stylesheet" href="{BASE}/assets/style.css?v=6">
 <script>window.DL_BASE="{BASE}"</script>
-<script src="{BASE}/assets/app.js?v=2" defer></script>{f'<script src="{BASE}/assets/{js}?v=2" defer></script>' if js else ""}
+<script src="{BASE}/assets/app.js?v=2" defer></script>{f'<script src="{BASE}/assets/{js}?v=3" defer></script>' if js else ""}
 {ldj}
 </head>
 <body>
@@ -85,7 +83,7 @@ def page(path, title, desc, body, crumbs=None, ld=None, js=""):
 <footer><div class="wrap"><div class="cols">
 <div><b>Outils gratuits</b><a href="{BASE}/">Quels diagnostics pour mon logement ?</a><a href="{BASE}/prix-dpe/">Prix d'un DPE</a><a href="{BASE}/dpe-location/">Puis-je louer mon logement ?</a><a href="{BASE}/validite-diagnostics/">Validité des diagnostics</a></div>
 <div><b>Diagnostic par ville</b>{"".join(f'<a href="{BASE}/diagnostic-immobilier/{slug(v)}/">{e(v)}</a>' for v, _ in VILLES[:8])}<a href="{BASE}/diagnostic-immobilier/">Toutes les villes</a></div>
-<div><b>{NOM}</b><a href="{BASE}/devis/">Demander des devis</a><a href="{BASE}/diagnostiqueurs/">Vous êtes diagnostiqueur ?</a><a href="{BASE}/espace-pro/">Espace pro</a><a href="{BASE}/mentions-legales/">Mentions légales</a><a href="{BASE}/confidentialite/">Confidentialité</a></div>
+<div><b>{NOM}</b><a href="{BASE}/devis/">Demander des devis</a><a href="{BASE}/diagnostiqueurs/">Vous êtes diagnostiqueur ?</a><a href="{BASE}/espace-pro/">Espace pro</a><a href="{BASE}/mentions-legales/">Mentions légales</a><a href="{BASE}/confidentialite/">Politique de confidentialité</a><a href="{BASE}/conditions-utilisation/">Conditions d'utilisation</a><a href="{BASE}/conditions-professionnels/">Conditions des professionnels</a></div>
 </div><p class="note" style="color:#9FB2AE;margin-top:20px">Site indépendant, sans lien avec l'administration. Les règles citées viennent de service-public.gouv.fr et des textes officiels ; la réglementation peut évoluer.</p></div></footer>
 </body>
 </html>
@@ -292,17 +290,68 @@ def build():
 
     page("/espace-pro/", "Espace diagnostiqueur", "Connectez-vous à votre espace diagnostiqueur pour voir les demandes de devis de votre secteur.", f'<div class="narrow"><h1>Espace diagnostiqueur</h1><div id="pro"><p class="note">Chargement...</p></div><noscript>Activez JavaScript pour vous connecter.</noscript></div>', [("Espace pro", "")], js="pro.js")
 
-    # Légal
-    page("/mentions-legales/", "Mentions légales", "Mentions légales du site " + NOM + ".", f'''<div class="narrow"><h1>Mentions légales</h1>
-<h2>Éditeur</h2><p>Jérémy Dacier-Jury, 9 passage des Tisserands, 38790 Charantonnay, France. Contact : contact@pdfdemarches.fr. Directeur de la publication : Jérémy Dacier-Jury.</p>
-<h2>Hébergement</h2><p>Site : GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Demandes de devis : Supabase, données hébergées dans l'Union européenne.</p>
-<h2>Indépendance et responsabilité</h2><p>{NOM} est un site indépendant, sans lien avec l'administration. Les règles et les prix sont donnés à titre indicatif d'après les sources officielles citées ; la réglementation peut évoluer. Les diagnostics sont réalisés par des diagnostiqueurs certifiés indépendants, seuls responsables de leurs prestations et de leurs devis. Le numéro de certification de chaque diagnostiqueur inscrit est vérifié dans l'annuaire officiel du ministère du Logement avant l'activation de son compte.</p></div>''', [("Mentions légales", "")])
-    page("/confidentialite/", "Confidentialité et données personnelles", "Comment " + NOM + " utilise les données de vos demandes de devis.", f'''<div class="narrow"><h1>Confidentialité</h1>
-<h2>Ce que nous collectons</h2><p>Quand vous demandez des devis : la description de votre logement, votre nom, votre téléphone, votre e-mail et votre ville. Les outils (quels diagnostics, prix, validité) fonctionnent dans votre navigateur : vos réponses ne sont pas enregistrées.</p>
-<h2>Pourquoi</h2><p>Uniquement pour transmettre votre demande à 3 diagnostiqueurs certifiés au maximum, avec votre accord, afin qu'ils vous envoient un devis. Vos coordonnées ne sont jamais vendues à d'autres entreprises ni utilisées pour de la publicité.</p>
-<h2>Combien de temps</h2><p>Les demandes sont effacées au bout de 12 mois. Les diagnostiqueurs qui vous ont contacté sont responsables des données que vous leur confiez ensuite.</p>
-<h2>Vos droits</h2><p>Vous pouvez demander l'accès, la correction ou la suppression de vos données à contact@pdfdemarches.fr. Vous pouvez aussi saisir la CNIL.</p>
-<h2>Diagnostiqueurs</h2><p>Les informations des diagnostiqueurs inscrits (e-mail, nom, entreprise, certification, départements) servent à leur envoyer les demandes de leur secteur. Ils peuvent supprimer leur compte eux-mêmes à tout moment depuis leur espace.</p></div>''', [("Confidentialité", "")])
+    # Légal (5 déc 2026, Jeremy : « il faut absolument politique de confidentialité, mentions légales et tout ça »)
+    MAJ = "Dernière mise à jour : 5 décembre 2026."
+    CONTACT = "contact@pdfdemarches.fr"
+    page("/mentions-legales/", "Mentions légales", "Mentions légales du site " + NOM + " : éditeur, hébergement, responsabilité.", f"""<div class="narrow legal"><h1>Mentions légales</h1><p class="note">{MAJ}</p>
+<h2>Éditeur du site</h2><p>{NOM} est édité par Jérémy Dacier-Jury, personne physique, 9 passage des Tisserands, 38790 Charantonnay, France.<br>Contact : <a href="mailto:{CONTACT}">{CONTACT}</a>.<br>Directeur de la publication : Jérémy Dacier-Jury.</p>
+<h2>Hébergement</h2><p><b>Site :</b> GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.<br><b>Base de données (demandes de devis et comptes professionnels) :</b> Supabase, données hébergées dans l'Union européenne.<br><b>Envoi des e-mails :</b> Resend, Inc., États-Unis.</p>
+<h2>Objet du site</h2><p>{NOM} aide les particuliers à connaître les diagnostics immobiliers obligatoires et les met en relation, à leur demande, avec des diagnostiqueurs immobiliers certifiés. {NOM} ne réalise pas de diagnostics et n'est pas partie au contrat conclu entre le particulier et le diagnostiqueur.</p>
+<h2>Vérification des professionnels</h2><p>Le numéro de certification de chaque diagnostiqueur inscrit est vérifié à la main dans l'annuaire officiel des diagnostiqueurs certifiés du ministère chargé du Logement avant l'activation de son compte. Cette vérification porte sur la certification au jour du contrôle ; elle ne garantit pas la qualité, le prix ni le délai des prestations, qui relèvent de la seule responsabilité du diagnostiqueur.</p>
+<h2>Indépendance</h2><p>{NOM} est un site indépendant. Il n'est ni affilié ni approuvé par l'administration, le ministère chargé du Logement ou l'ADEME.</p>
+<h2>Responsabilité</h2><p>Les règles, dates et prix indiqués (diagnostics obligatoires, durées de validité, calendrier de location selon le DPE, prix moyens) sont donnés à titre informatif d'après les sources officielles citées sur chaque page. La réglementation évolue : seuls les textes officiels font foi. Les outils du site donnent une première orientation et ne remplacent pas l'avis d'un diagnostiqueur certifié ou d'un notaire.</p>
+<h2>Propriété intellectuelle</h2><p>Les textes, outils et éléments graphiques du site sont la propriété de l'éditeur, sauf mention contraire. Le contour de la carte de France provient de Natural Earth (domaine public). Toute reproduction sans autorisation est interdite.</p>
+<h2>Autres documents</h2><p><a href="{BASE}/confidentialite/">Politique de confidentialité</a> · <a href="{BASE}/conditions-utilisation/">Conditions d'utilisation</a> · <a href="{BASE}/conditions-professionnels/">Conditions des professionnels</a></p></div>""", [("Mentions légales", "")])
+
+    page("/confidentialite/", "Politique de confidentialité", "Comment " + NOM + " collecte, utilise et protège vos données personnelles, et comment exercer vos droits.", f"""<div class="narrow legal"><h1>Politique de confidentialité</h1><p class="note">{MAJ}</p>
+<p>Cette politique explique quelles données personnelles {NOM} collecte, pourquoi, avec qui elles sont partagées, combien de temps elles sont gardées et comment exercer vos droits, conformément au Règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés.</p>
+<h2>Responsable du traitement</h2><p>Jérémy Dacier-Jury, 9 passage des Tisserands, 38790 Charantonnay, France. Contact pour toute question sur vos données : <a href="mailto:{CONTACT}">{CONTACT}</a>.</p>
+<h2>1. Les outils gratuits</h2><p>Les outils « Quels diagnostics ? », « Prix du DPE », « DPE et location » et « Validité » fonctionnent entièrement dans votre navigateur. Vos réponses ne sont ni envoyées ni enregistrées. Nous comptons seulement, de façon anonyme, le nombre d'utilisations de chaque outil (nom de l'outil et page, sans adresse IP ni identifiant).</p>
+<h2>2. Les demandes de devis (particuliers)</h2>
+<p><b>Données collectées :</b> la description du logement (vente ou location, type, surface, année de construction, code postal, ville, diagnostics souhaités, délai), votre nom, votre téléphone, votre e-mail et vos éventuelles précisions.</p>
+<p><b>Finalité :</b> transmettre votre demande à des diagnostiqueurs certifiés de votre secteur pour qu'ils vous contactent avec un devis.</p>
+<p><b>Base légale :</b> votre consentement, donné en cochant la case du formulaire. Vous pouvez le retirer à tout moment en nous écrivant ; cela n'affecte pas les transmissions déjà faites.</p>
+<p><b>Destinataires :</b> la description de votre logement (sans vos coordonnées) est visible par les diagnostiqueurs vérifiés qui couvrent votre département. Vos coordonnées ne sont communiquées qu'à <b>3 diagnostiqueurs vérifiés au maximum</b>, qui choisissent de répondre à votre demande. Elles ne sont jamais vendues ni louées à d'autres entreprises, ni utilisées pour de la publicité.</p>
+<p><b>Durée de conservation :</b> 12 mois après votre demande, puis suppression.</p>
+<p>Une fois vos coordonnées transmises, chaque diagnostiqueur est responsable de l'usage qu'il en fait pour vous établir un devis.</p>
+<h2>3. Les comptes des professionnels</h2>
+<p><b>Données collectées :</b> e-mail, nom, entreprise, téléphone, numéro de certification, ville, départements couverts, historique des contacts débloqués et des crédits.</p>
+<p><b>Finalités :</b> créer et gérer le compte, vérifier la certification, envoyer les alertes de nouvelles demandes, gérer les crédits.</p>
+<p><b>Base légale :</b> l'exécution des <a href="{BASE}/conditions-professionnels/">conditions des professionnels</a> acceptées à l'inscription, et notre intérêt légitime à ne mettre en relation les particuliers qu'avec des professionnels certifiés.</p>
+<p><b>Durée de conservation :</b> tant que le compte est actif ; le compte peut être supprimé à tout moment depuis l'espace pro, ce qui efface ses données. Les comptes inactifs depuis 3 ans sont supprimés.</p>
+<p>Les codes de connexion envoyés par e-mail sont effacés dès leur utilisation et ne sont valables que 15 minutes.</p>
+<h2>4. Sous-traitants et transferts hors de l'Union européenne</h2>
+<div class="tablewrap"><table><tr><th>Service</th><th>Rôle</th><th>Localisation</th></tr>
+<tr><td>Supabase</td><td>Base de données (demandes, comptes)</td><td>Union européenne</td></tr>
+<tr><td>Resend</td><td>Envoi des e-mails (codes, alertes)</td><td>États-Unis</td></tr>
+<tr><td>GitHub Pages</td><td>Hébergement des pages du site</td><td>États-Unis</td></tr></table></div>
+<p>Les transferts vers les États-Unis sont encadrés par le cadre de protection des données UE et États-Unis (Data Privacy Framework) ou par les clauses contractuelles types de la Commission européenne.</p>
+<h2>5. Cookies et stockage local</h2>
+<p>{NOM} n'utilise <b>aucun cookie publicitaire ni de mesure d'audience</b>, et aucun outil de suivi d'un site tiers. Les polices de caractères sont hébergées sur le site lui-même. Seul l'espace pro garde, dans le stockage local de votre navigateur, un jeton de connexion pour que vous restiez connecté. Il est effacé quand vous vous déconnectez. Ce stockage est strictement nécessaire au service demandé : il ne nécessite pas de consentement.</p>
+<h2>6. Sécurité</h2><p>Les échanges sont chiffrés (HTTPS). Les codes de connexion et les jetons de session sont enregistrés sous forme d'empreinte, jamais en clair. L'accès aux données est limité à l'éditeur.</p>
+<h2>7. Vos droits</h2><p>Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité sur vos données, ainsi que du droit de retirer votre consentement et de définir des directives sur le sort de vos données après votre décès. Écrivez à <a href="mailto:{CONTACT}">{CONTACT}</a> : nous répondons sous un mois. Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la CNIL (cnil.fr).</p>
+<h2>8. Modifications</h2><p>Cette politique peut évoluer, par exemple à l'ouverture de la vente de crédits aux professionnels. La date de mise à jour est indiquée en haut de la page.</p></div>""", [("Confidentialité", "")])
+
+    page("/conditions-utilisation/", "Conditions d'utilisation", "Conditions d'utilisation du site " + NOM + " pour les particuliers.", f"""<div class="narrow legal"><h1>Conditions d'utilisation</h1><p class="note">{MAJ}</p>
+<h2>1. Le service</h2><p>{NOM} propose gratuitement des outils d'information sur les diagnostics immobiliers et un service de mise en relation avec des diagnostiqueurs immobiliers certifiés. L'utilisation du site vaut acceptation des présentes conditions.</p>
+<h2>2. Gratuité et absence d'engagement</h2><p>Le service est gratuit pour les particuliers. Une demande de devis n'engage à rien : vous restez libre d'accepter ou de refuser les devis reçus, et de choisir un autre professionnel.</p>
+<h2>3. Votre demande</h2><p>Vous vous engagez à fournir des informations exactes et à ne faire une demande que pour un logement dont vous êtes propriétaire, mandataire ou pour lequel vous êtes autorisé à faire réaliser des diagnostics. Les demandes fausses, abusives ou faites pour le compte d'un tiers sans son accord peuvent être supprimées.</p>
+<h2>4. Les diagnostiqueurs</h2><p>Les diagnostiqueurs sont des professionnels indépendants. Leur numéro de certification est vérifié dans l'annuaire officiel avant l'activation de leur compte. Le devis, la prestation, son prix et son délai sont convenus directement entre vous et le diagnostiqueur, qui en est seul responsable. {NOM} n'intervient pas dans ce contrat et ne perçoit aucune somme de votre part.</p>
+<h2>5. Informations du site</h2><p>Les outils et contenus donnent une information générale d'après les textes officiels, mise à jour régulièrement. Ils ne remplacent pas l'avis d'un diagnostiqueur certifié ou d'un notaire, et ne peuvent engager la responsabilité de l'éditeur en cas d'évolution de la réglementation ou de situation particulière.</p>
+<h2>6. Disponibilité</h2><p>Nous faisons notre possible pour que le site soit accessible en permanence, sans pouvoir le garantir. Le service peut être modifié, suspendu ou arrêté.</p>
+<h2>7. Signaler un problème</h2><p>Un diagnostiqueur vous a contacté de manière abusive, ou une information vous semble fausse ? Écrivez à <a href="mailto:{CONTACT}">{CONTACT}</a>.</p>
+<h2>8. Droit applicable</h2><p>Les présentes conditions sont soumises au droit français. En cas de litige, vous pouvez recourir gratuitement à un médiateur de la consommation ou saisir le tribunal compétent.</p></div>""", [("Conditions d'utilisation", "")])
+
+    page("/conditions-professionnels/", "Conditions des professionnels", "Conditions d'inscription et d'utilisation de l'espace diagnostiqueur de " + NOM + ".", f"""<div class="narrow legal"><h1>Conditions des professionnels</h1><p class="note">{MAJ}</p>
+<p>Ces conditions s'appliquent aux diagnostiqueurs immobiliers qui créent un compte sur {NOM}. Créer un compte vaut acceptation de ces conditions.</p>
+<h2>1. Inscription et vérification</h2><p>L'inscription est gratuite et réservée aux diagnostiqueurs immobiliers titulaires d'une certification en cours de validité. Le professionnel indique son nom, son numéro de certification et les départements où il intervient. Chaque inscription est vérifiée à la main dans l'annuaire officiel des diagnostiqueurs certifiés avant l'activation du compte. L'éditeur peut refuser, suspendre ou supprimer un compte si la certification ne peut pas être vérifiée, si elle expire ou en cas de plainte sérieuse d'un client.</p>
+<h2>2. Les demandes de devis</h2><p>Le professionnel voit les demandes des départements qu'il couvre, sans les coordonnées du client, et reçoit une alerte par e-mail à chaque nouvelle demande. Les coordonnées d'une demande ne sont communiquées qu'à 3 professionnels au maximum.</p>
+<h2>3. Crédits</h2><p>Débloquer les coordonnées d'un client coûte 1 crédit. 3 crédits sont offerts à l'inscription. Il n'y a pas d'abonnement. Les packs de crédits payants seront proposés ultérieurement ; leurs prix et conditions de vente seront alors publiés ici avant toute vente. Les crédits offerts n'ont pas de valeur monétaire et ne sont ni remboursables ni transférables.</p>
+<h2>4. Contact non valable</h2><p>Si le numéro et l'e-mail d'un client débloqué sont tous deux faux, le professionnel peut le signaler à <a href="mailto:{CONTACT}">{CONTACT}</a> dans les 7 jours : le crédit est recrédité après vérification.</p>
+<h2>5. Engagements du professionnel</h2><p>Le professionnel s'engage à n'utiliser les coordonnées des clients que pour répondre à leur demande de devis, à ne pas les revendre ni les utiliser pour de la prospection sans rapport, à respecter le RGPD pour ces données, et à contacter le client de façon courtoise. Il reste seul responsable de ses devis, de ses prestations, de son assurance et du respect de la réglementation des diagnostics immobiliers.</p>
+<h2>6. Données du compte</h2><p>Le traitement des données du professionnel est décrit dans la <a href="{BASE}/confidentialite/">politique de confidentialité</a>. Le compte peut être supprimé à tout moment depuis l'espace pro.</p>
+<h2>7. Évolution</h2><p>Ces conditions peuvent évoluer. Les professionnels inscrits sont prévenus par e-mail de tout changement important, en particulier avant l'ouverture de la vente de crédits.</p>
+<h2>8. Droit applicable</h2><p>Les présentes conditions sont soumises au droit français.</p></div>""", [("Conditions des professionnels", "")])
 
     # Favicon, robots, sitemap
     open(os.path.join(OUT, "assets", "favicon.svg"), "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' + "".join(f'<rect x="3" y="{3 + 4 * k}" width="{12 + 3 * k}" height="3" rx="1.5" fill="{c}"/>' for k, c in enumerate(["#00824A", "#4BA84A", "#B6CF3E", "#F2E52B", "#F5B52A", "#EC7A23", "#D7261E"])) + "</svg>")

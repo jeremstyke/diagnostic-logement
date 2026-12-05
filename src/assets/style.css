@@ -1,3 +1,7 @@
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2")}
 /* Diagnostic Logement : l'étiquette énergie (A à G) sert de fil conducteur visuel. */
 :root{--ink:#14262B;--muted:#56686D;--line:#D9E2E0;--bg:#F4F7F6;--card:#FFFFFF;--brand:#0B6E5C;--brand2:#085446;--warn:#B3261E;
 --A:#00824A;--B:#4BA84A;--C:#B6CF3E;--D:#F2E52B;--E:#F5B52A;--F:#EC7A23;--G:#D7261E;--r:14px}
@@ -142,3 +146,4 @@ header.top .bar{gap:10px}
 .pro-band .btn{background:var(--D);color:var(--ink)}
 .pro-band .btn:hover{background:#fff}
 @media(max-width:480px){header.top .bar{gap:7px;padding:0 12px}.logo{font-size:15px}.hd-pro{padding:7px 9px;font-size:13.5px;gap:4px}.hd-pro svg{width:15px;height:15px}.hd-cta{padding:9px 10px;font-size:13.5px}}
+.legal h2{font-size:21px;margin-top:1.4em}

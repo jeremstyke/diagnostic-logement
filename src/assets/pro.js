@@ -13,7 +13,7 @@
 
   function connexion(msg) {
     box.innerHTML = '<div class="panel"><h2>Connexion à l’espace diagnostiqueur</h2><p>Pas de mot de passe : entrez votre e-mail, vous recevez un code à 6 chiffres. Le compte est créé à la première connexion, avec <b>3 crédits offerts</b>.</p><p class="note">Votre numéro de certification sera vérifié dans l\u2019annuaire officiel des diagnostiqueurs avant l\u2019activation du compte.</p>' +
-      '<form id="f1"><label class="f">Votre e-mail professionnel<input type="email" name="email" required autocomplete="email" value="' + esc(email) + '"></label><button class="btn full">Recevoir mon code</button><p class="status">' + esc(msg || '') + '</p></form></div>';
+      '<form id="f1"><label class="f">Votre e-mail professionnel<input type="email" name="email" required autocomplete="email" value="' + esc(email) + '"></label><p class="note">En créant un compte, vous acceptez les <a href="' + (window.DL_BASE || '') + '/conditions-professionnels/">conditions des professionnels</a> et la <a href="' + (window.DL_BASE || '') + '/confidentialite/">politique de confidentialité</a>.</p><button class="btn full">Recevoir mon code</button><p class="status">' + esc(msg || '') + '</p></form></div>';
     document.getElementById('f1').onsubmit = function (e) {
       e.preventDefault(); var st = this.querySelector('.status'); email = this.email.value.trim(); st.textContent = 'Envoi du code...';
       call({ a: 'code', email: email }).then(function (r) { if (r.ok) code(); else st.textContent = r.error === 'limite' ? 'Trop de codes demandés. Réessayez dans 15 minutes.' : r.error === 'email' ? 'Adresse e-mail invalide.' : 'Envoi impossible. Réessayez.'; });
