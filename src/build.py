@@ -407,7 +407,7 @@ def build():
 
     # Légal (5 déc 2026, Jeremy : « il faut absolument politique de confidentialité, mentions légales et tout ça »)
     MAJ = "Dernière mise à jour : 5 décembre 2026."
-    CONTACT = "contact@pdfdemarches.fr"
+    CONTACT = "contact@diagnostic-logement.fr"
     page("/mentions-legales/", "Mentions légales", "Mentions légales du site " + NOM + " : éditeur, hébergement, responsabilité.", f"""<div class="narrow legal"><h1>Mentions légales</h1><p class="note">{MAJ}</p>
 <h2>Éditeur du site</h2><p>{NOM} est édité par Jérémy Dacier-Jury, personne physique, 9 passage des Tisserands, 38790 Charantonnay, France.<br>Contact : <a href="mailto:{CONTACT}">{CONTACT}</a>.<br>Directeur de la publication : Jérémy Dacier-Jury.</p>
 <h2>Hébergement</h2><p><b>Site :</b> GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.<br><b>Base de données (demandes de devis et comptes professionnels) :</b> Supabase, données hébergées dans l'Union européenne.<br><b>Envoi des e-mails :</b> Resend, Inc., États-Unis.</p>
