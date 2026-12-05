@@ -483,7 +483,7 @@ def build():
 <li><b>Prévenir en cas de problème :</b> informer {NOM} sans délai en cas de perte, de vol ou de fuite de données de clients venues du site.</li>
 </ul>
 <p>Le non-respect de ces engagements entraîne la suppression immédiate du compte.</p>
-<h2>En cas de manquement</h2><p>Si un client se plaint sérieusement ou si un engagement n'est pas respecté, {NOM} peut suspendre ou supprimer le compte du diagnostiqueur, sans remboursement des crédits offerts. Les clients peuvent signaler un problème à <a href="mailto:contact@pdfdemarches.fr">contact@pdfdemarches.fr</a>.</p>
+<h2>En cas de manquement</h2><p>Si un client se plaint sérieusement ou si un engagement n'est pas respecté, {NOM} peut suspendre ou supprimer le compte du diagnostiqueur, sans remboursement des crédits offerts. Les clients peuvent signaler un problème à <a href="mailto:contact@diagnostic-logement.fr">contact@diagnostic-logement.fr</a>.</p>
 <p>Voir aussi les <a href="{BASE}/conditions-professionnels/">conditions des professionnels</a>.</p></div>""", [("Charte des diagnostiqueurs", "")])
 
     page("/conditions-professionnels/", "Conditions des professionnels", "Conditions d'inscription et d'utilisation de l'espace diagnostiqueur de " + NOM + ".", f"""<div class="narrow legal"><h1>Conditions des professionnels</h1><p class="note">{MAJ}</p>
