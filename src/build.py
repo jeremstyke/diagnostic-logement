@@ -120,9 +120,9 @@ def page(path, title, desc, body, crumbs=None, ld=None, js="", og=None):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{ogimg}">
 <meta name="theme-color" content="#0B6E5C">
 <link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{BASE}/assets/style.css?v=11">
+<link rel="stylesheet" href="{BASE}/assets/style.css?v=12">
 <script>window.DL_BASE="{BASE}"</script>
-<script src="{BASE}/assets/app.js?v=5" defer></script>{f'<script src="{BASE}/assets/{js}?v=5" defer></script>' if js else ""}
+<script src="{BASE}/assets/app.js?v=5" defer></script>{f'<script src="{BASE}/assets/{js}?v=6" defer></script>' if js else ""}
 {ldj}
 </head>
 <body>
@@ -396,7 +396,7 @@ def build():
 <div class="card"><b>Seuls les certifiés</b><span>Chaque inscription est vérifiée à la main dans l'annuaire officiel. Les clients savent qu'ils parlent à un professionnel certifié.</span></div>
 </div>
 <h2>Questions fréquentes</h2>
-<details><summary>Combien ça coûte ?</summary><p>L'inscription est gratuite et vous recevez 3 crédits offerts, soit 3 contacts. Ensuite, chaque contact débloqué coûte 1 crédit, sans abonnement. Les packs de crédits seront proposés prochainement.</p></details>
+<details><summary>Combien ça coûte ?</summary><p>L'inscription est gratuite et vous recevez 3 crédits offerts, soit 3 contacts. Ensuite, chaque contact débloqué coûte 1 crédit, sans abonnement. Ensuite, le pack de 5 contacts coûte 49 € HT, soit 9,80 € le contact, sans abonnement ni engagement.</p></details>
 <details><summary>Pourquoi vérifier mon numéro de certification ?</summary><p>Seul un diagnostiqueur certifié peut réaliser des diagnostics immobiliers. Nous vérifions chaque numéro dans l'annuaire officiel du ministère du Logement avant d'activer le compte : c'est ce qui garantit la qualité du service pour les clients et pour vous.</p></details>
 <details><summary>Où viennent les demandes ?</summary><p>De particuliers qui vendent ou louent un logement et qui demandent des devis sur notre site, après avoir utilisé nos outils gratuits (diagnostics obligatoires, prix du DPE, location selon le DPE).</p></details>
 <details><summary>Puis-je supprimer mon compte ?</summary><p>Oui, à tout moment, en un clic depuis votre espace. Vos données sont alors effacées.</p></details>
@@ -491,7 +491,10 @@ def build():
 <h2>1. Inscription et vérification</h2><p>L'inscription est gratuite et réservée aux diagnostiqueurs immobiliers titulaires d'une certification en cours de validité. Le professionnel indique son nom, son numéro de certification et sa zone d'intervention (sa ville et un rayon en kilomètres, et éventuellement des départements entiers). Chaque inscription est vérifiée à la main dans l'annuaire officiel des diagnostiqueurs certifiés avant l'activation du compte. L'éditeur peut refuser, suspendre ou supprimer un compte si la certification ne peut pas être vérifiée, si elle expire ou en cas de plainte sérieuse d'un client.</p>
 <p>Avant de créer son compte, le professionnel accepte la <a href="{BASE}/charte-professionnels/">charte des diagnostiqueurs</a> ; la date et la version acceptées sont enregistrées. Un manquement à la charte peut entraîner la suspension ou la suppression du compte.</p>
 <h2>2. Les demandes de devis</h2><p>Le professionnel voit les demandes de sa zone d'intervention, sans les coordonnées du client, et reçoit une alerte par e-mail à chaque nouvelle demande. Les coordonnées d'une demande ne sont communiquées qu'à 3 professionnels au maximum.</p>
-<h2>3. Crédits</h2><p>Débloquer les coordonnées d'un client coûte 1 crédit. 3 crédits sont offerts à l'inscription. Il n'y a pas d'abonnement. Les packs de crédits payants seront proposés ultérieurement ; leurs prix et conditions de vente seront alors publiés ici avant toute vente. Les crédits offerts n'ont pas de valeur monétaire et ne sont ni remboursables ni transférables.</p>
+<h2>3. Crédits</h2><p>Débloquer les coordonnées d'un client coûte 1 crédit. 3 crédits sont offerts à l'inscription. Il n'y a pas d'abonnement. Les crédits offerts n'ont pas de valeur monétaire et ne sont ni remboursables ni transférables.</p>
+<h2>3 bis. Packs de crédits payants</h2><p>Les professionnels dont le compte est validé peuvent acheter des crédits depuis leur espace pro. <b>Pack 5 contacts : 49 € HT</b> (5 crédits). La TVA applicable est ajoutée au moment du paiement selon le pays de l'acheteur ; un professionnel qui indique un numéro de TVA intracommunautaire valide peut la récupérer depuis sa facture.</p>
+<p>Le paiement est traité par Gumroad, qui agit comme revendeur (merchant of record) : il encaisse le paiement, émet le reçu et la facture téléchargeable depuis le reçu. Les crédits sont ajoutés automatiquement au compte en moins d'une minute après le paiement ; en cas de retard, écrivez à <a href="mailto:{CONTACT}">{CONTACT}</a>.</p>
+<p>Les crédits achetés n'expirent pas tant que le compte existe. Un pack dont aucun crédit n'a été utilisé est remboursé sur simple demande dans les 14 jours suivant l'achat. Un crédit utilisé n'est pas remboursable, sauf contact non valable (article 4). Si le compte est supprimé, les crédits restants sont perdus : demandez d'abord le remboursement d'un pack non entamé.</p>
 <h2>4. Contact non valable</h2><p>Si le numéro et l'e-mail d'un client débloqué sont tous deux faux, le professionnel peut le signaler à <a href="mailto:{CONTACT}">{CONTACT}</a> dans les 7 jours : le crédit est recrédité après vérification.</p>
 <h2>5. Engagements du professionnel</h2><p>Le professionnel s'engage à n'utiliser les coordonnées des clients que pour répondre à leur demande de devis, à ne pas les revendre ni les utiliser pour de la prospection sans rapport, à respecter le RGPD pour ces données, et à contacter le client de façon courtoise. Il reste seul responsable de ses devis, de ses prestations, de son assurance et du respect de la réglementation des diagnostics immobiliers.</p>
 <h2>6. Données du compte</h2><p>Le traitement des données du professionnel est décrit dans la <a href="{BASE}/confidentialite/">politique de confidentialité</a>. Le compte peut être supprimé à tout moment depuis l'espace pro.</p>

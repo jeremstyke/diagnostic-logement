@@ -216,3 +216,5 @@ form:not(.js-etapes) .d-nav .d-suiv,form:not(.js-etapes) .d-nav .d-prec{display:
 .card-img{padding:0;overflow:hidden}
 .card-img img{display:block;width:100%;height:auto;aspect-ratio:5/2;object-fit:cover}
 .card-img b{margin:14px 16px 4px}.card-img span{display:block;margin:0 16px 16px}
+.pack{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:16px 0;padding:16px 18px;border:2px solid var(--brand);border-radius:14px;background:var(--card)}
+.pack b{display:block;font-size:18px}.pack span{color:var(--muted);font-size:15px}
