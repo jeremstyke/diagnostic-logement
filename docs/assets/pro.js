@@ -45,14 +45,14 @@
         : '<button class="btn" data-id="' + d.id + '" style="margin-top:8px">Voir le contact (1 crédit)</button> <span class="note">' + d.pris + ' sur 3 déjà pris</span>';
       return '<div class="demande">' + tete + bas + '</div>';
     }).join('') || '<p>' + (p.deps.length || p.insee ? 'Aucune demande dans votre zone pour l’instant. Vous recevez un e-mail dès qu’une demande arrive.' : 'Indiquez votre ville et votre rayon ci-dessous pour voir les demandes de votre secteur.') + '</p>';
-    window.DL_PACK = r.pack || '';
+    window.DL_PACK = r.pack || ''; window.DL_UN = r.un || '';
     var merci = /achat=ok/.test(location.search) ? '<div class="ok-box" style="margin-bottom:14px"><b>Merci pour votre achat.</b> Vos crédits sont ajoutés automatiquement en moins d\u2019une minute : rechargez la page s\u2019ils n\u2019apparaissent pas encore.</div>' : '';
     box.innerHTML = merci + '<div class="pro-tete"><p>Connecté : <b>' + esc(p.email) + '</b></p><p class="credits"><b>' + p.credits + '</b> crédit' + (p.credits > 1 ? 's' : '') + '</p></div>' +
       (p.statut === 'valide' ? '' : p.statut === 'attente' ? '<div class="panel" style="border-left:6px solid var(--E)"><b>Vérification en cours.</b> Nous vérifions votre numéro de certification dans l\u2019annuaire officiel des diagnostiqueurs, en général sous 24 heures. Vous recevrez un e-mail dès que votre compte sera activé : vous pourrez alors voir les contacts et recevoir les alertes.</div>'
         : p.statut === 'refuse' ? '<div class="panel" style="border-left:6px solid var(--warn)"><b>Numéro de certification non vérifié.</b> Corrigez-le dans votre profil ci-dessous : une nouvelle vérification sera lancée.</div>'
         : '<div class="panel" style="border-left:6px solid var(--E)"><b>Dernière étape : complétez votre profil</b> (nom, numéro de certification, ville et rayon d\u2019intervention). Nous vérifions ensuite votre numéro dans l\u2019annuaire officiel des diagnostiqueurs avant d\u2019activer votre compte.</div>') +
       '<h2>Demandes de votre secteur</h2><div id="dem">' + dem + '</div>' +
-      (r.pack ? '<div class="pack"><div><b>Pack 5 contacts</b><span>49 € HT, soit 9,80 € le contact. Sans abonnement, crédits ajoutés automatiquement, facture disponible.</span></div><a class="btn" href="' + esc(r.pack) + '" rel="noopener">Acheter 5 crédits</a></div>' : '<p class="note">Vos 3 premiers contacts sont offerts.</p>') +
+      (r.pack || r.un ? '<div class="pack"><div><b>Acheter des crédits</b><span>Sans abonnement, ajoutés automatiquement, facture disponible.</span></div><div class="pack-btns">' + (r.un ? '<a class="btn btn-2" href="' + esc(r.un) + '" rel="noopener">1 contact : 12 € HT</a>' : '') + (r.pack ? '<a class="btn" href="' + esc(r.pack) + '" rel="noopener">5 contacts : 49 € HT</a>' : '') + '</div></div>' : '<p class="note">Vos 3 premiers contacts sont offerts.</p>') +
       '<h2>Mon profil</h2><form class="panel" id="f3"><div class="grid2">' +
       '<label class="f">Nom et prénom<input name="nom" required value="' + esc(p.nom) + '"></label><label class="f">Entreprise<input name="entreprise" value="' + esc(p.entreprise) + '"></label>' +
       '<label class="f">Téléphone<input name="tel" type="tel" value="' + esc(p.tel) + '"></label><label class="f">Numéro de certification<input name="certif" required value="' + esc(p.certif) + '"><small class="note">Vérifié par nos soins dans l\u2019annuaire officiel.</small></label>' +
@@ -72,7 +72,7 @@
         b.disabled = true;
         call({ a: 'debloquer', s: S, id: b.getAttribute('data-id') }).then(function (r) {
           if (r.ok) charger();
-          else { b.disabled = false; b.insertAdjacentHTML('afterend', '<p class="note" style="color:var(--warn)">' + (r.error === 'credits' ? (window.DL_PACK ? 'Plus de crédits. <a href="' + esc(window.DL_PACK) + '">Acheter 5 crédits (49 € HT)</a>' : 'Plus de crédits disponibles.') : r.error === 'attente' ? 'Votre compte est en cours de vérification.' : r.error === 'charte' ? 'Acceptez d\u2019abord la charte dans votre profil.' : r.error === 'profil' ? 'Complétez d’abord votre profil.' : r.error === 'complet' ? 'Déjà prise par 3 diagnostiqueurs.' : 'Impossible pour le moment.') + '</p>'); }
+          else { b.disabled = false; b.insertAdjacentHTML('afterend', '<p class="note" style="color:var(--warn)">' + (r.error === 'credits' ? (window.DL_PACK || window.DL_UN ? 'Plus de crédits. ' + (window.DL_UN ? '<a href="' + esc(window.DL_UN) + '">Acheter ce contact (12 € HT)</a>' : '') + (window.DL_UN && window.DL_PACK ? ' ou ' : '') + (window.DL_PACK ? '<a href="' + esc(window.DL_PACK) + '">5 contacts (49 € HT)</a>' : '') : 'Plus de crédits disponibles.') : r.error === 'attente' ? 'Votre compte est en cours de vérification.' : r.error === 'charte' ? 'Acceptez d\u2019abord la charte dans votre profil.' : r.error === 'profil' ? 'Complétez d’abord votre profil.' : r.error === 'complet' ? 'Déjà prise par 3 diagnostiqueurs.' : 'Impossible pour le moment.') + '</p>'); }
         });
       };
     });
