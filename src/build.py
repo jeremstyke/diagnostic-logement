@@ -67,7 +67,7 @@ def page(path, title, desc, body, crumbs=None, ld=None, js=""):
 <link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{BASE}/assets/style.css?v=3">
+<link rel="stylesheet" href="{BASE}/assets/style.css?v=5">
 <script>window.DL_BASE="{BASE}"</script>
 <script src="{BASE}/assets/app.js?v=2" defer></script>{f'<script src="{BASE}/assets/{js}?v=2" defer></script>' if js else ""}
 {ldj}
@@ -75,7 +75,7 @@ def page(path, title, desc, body, crumbs=None, ld=None, js=""):
 <body>
 <header class="top"><div class="wrap bar">
 <a class="logo" href="{BASE}/">{LOGO}<span>{NOM}</span></a>
-<a class="hd-pro" href="{BASE}/diagnostiqueurs/">Espace pro</a>
+<a class="hd-pro" href="{BASE}/diagnostiqueurs/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Espace pro</a>
 <a class="btn hd-cta" href="{BASE}/devis/">Devis gratuits</a>
 </div><nav class="main" aria-label="Menu"><div class="wrap"><a href="{BASE}/">Quels diagnostics ?</a><a href="{BASE}/prix-dpe/">Prix du DPE</a><a href="{BASE}/dpe-location/">DPE et location</a><a href="{BASE}/validite-diagnostics/">Validité</a><a href="{BASE}/diagnostic-immobilier/">Par ville</a></div></nav></header>
 <main class="wrap">
@@ -140,6 +140,7 @@ QUIZ = f'''<form class="panel" id="quiz" onsubmit="return false">
 </form>
 <div id="quiz-res" class="res" aria-live="polite"></div>'''
 
+PROBAND = '''<section class="pro-band"><div><b>Vous êtes diagnostiqueur immobilier ?</b><span>Recevez les demandes de devis de votre secteur. Inscription gratuite, 3 contacts offerts, sans abonnement.</span></div><a class="btn" href="{BASE}/diagnostiqueurs/">Espace pro</a></section>'''.replace("{BASE}", BASE)
 SOURCES = '<p class="src">Sources : service-public.gouv.fr (diagnostics immobiliers, audit énergétique, DPE), notaires.fr, loi Climat et résilience. Vérifié en décembre 2026.</p>'
 
 
@@ -168,6 +169,7 @@ def build():
 </div>
 <h2>Comment ça marche</h2>
 <ol class="steps"><li><b>Vous décrivez votre logement</b> en une minute : ville, surface, année, vente ou location.</li><li><b>Des diagnostiqueurs certifiés de votre secteur</b> reçoivent votre demande. Trois au maximum, pour ne pas être harcelé. Chaque professionnel est vérifié à la main dans l'annuaire officiel des diagnostiqueurs certifiés avant de pouvoir vous contacter.</li><li><b>Ils vous envoient leur devis</b>, en général sous 48 heures. Vous comparez et choisissez librement.</li></ol>
+{PROBAND}
 <h2>Diagnostic immobilier dans votre ville</h2>
 {villes_html}
 {SOURCES}'''
@@ -258,6 +260,7 @@ def build():
 <p>Les prix sont libres. En moyenne en France, un DPE coûte 100 à 160 € pour un studio ou un T2, environ 188 € pour un T3 et environ 245 € pour une maison. Les tarifs à {e(v)} peuvent être plus élevés ou plus bas selon les frais de déplacement et la demande : comparer plusieurs devis est le meilleur moyen de payer le juste prix. <a href="{BASE}/prix-dpe/">Estimer le prix de mon DPE</a></p>
 <h2>Les diagnostics à prévoir à {e(v)}</h2>
 <p>Ils dépendent de l'année de construction, des installations et de la commune : le plomb pour un logement d'avant 1949, l'amiante pour un permis d'avant juillet 1997, l'électricité et le gaz pour une installation de plus de 15 ans. Les termites et les mérules ne sont obligatoires que si la commune est dans une zone fixée par arrêté préfectoral : votre diagnostiqueur ou la mairie de {e(v)} vous le dira. <a href="{BASE}/">Faire le test en 1 minute</a></p>
+{PROBAND}
 {('<h2>Autres villes proches</h2><p>' + " · ".join(f'<a href="{BASE}/diagnostic-immobilier/{slug(x)}/">{e(x)}</a>' for x in voisines) + '</p>') if voisines else ''}
 </div>'''
         urls.append(page(f"/diagnostic-immobilier/{slug(v)}/", f"Diagnostic immobilier à {v} : devis gratuits de diagnostiqueurs certifiés", f"DPE, amiante, plomb, électricité à {v} ({dep}) : diagnostics obligatoires, prix moyens et jusqu'à 3 devis gratuits de diagnostiqueurs certifiés.", body, [("Par ville", "/diagnostic-immobilier/"), (v, "")]))

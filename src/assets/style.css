@@ -108,7 +108,7 @@ header nav.main{display:block;margin:0;border-top:1px solid var(--line);backgrou
 header nav.main .wrap{display:flex;gap:20px;overflow-x:auto;white-space:nowrap;min-height:44px;align-items:center;scrollbar-width:none;flex-wrap:nowrap}
 header nav.main .wrap::-webkit-scrollbar{display:none}
 header nav.main a{font-size:15px}
-@media(max-width:480px){.logo span{font-size:17px}.hd-pro{display:none}}
+
 .ctas{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
 .btn.ghost{background:#fff;color:var(--brand2);border:1.5px solid var(--brand)}
 .btn.ghost:hover{background:#E4F2EE}
@@ -130,3 +130,15 @@ summary{font-weight:700;cursor:pointer}
 .verif{display:flex;gap:10px;align-items:flex-start;background:#E4F2EE;border-radius:10px;padding:10px 12px;font-size:15px;font-weight:700;color:var(--brand2);margin:0 0 16px}
 .verif:before{content:"\2713";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:13px}
 .inscr #pro h2{display:none}.inscr #pro p:first-of-type{margin-top:0}
+.hd-pro{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);border-radius:999px;padding:8px 12px}
+.hd-pro svg{width:17px;height:17px}
+.hd-pro:hover{background:var(--ink);color:#fff}
+header.top .bar{gap:10px}
+@media(max-width:480px){.logo{font-size:16px;gap:8px}.logo i{width:22px}.hd-pro{padding:7px 10px;font-size:14px}.hd-cta{padding:9px 11px;font-size:14px}}
+@media(max-width:360px){.hd-pro svg{display:none}}
+.pro-band{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:var(--r);padding:20px 22px;margin:34px 0}
+.pro-band b{display:block;font:800 21px "Bricolage Grotesque",sans-serif;margin-bottom:4px}
+.pro-band span{color:#C9D6D3}
+.pro-band .btn{background:var(--D);color:var(--ink)}
+.pro-band .btn:hover{background:#fff}
+@media(max-width:480px){header.top .bar{gap:7px;padding:0 12px}.logo{font-size:15px}.hd-pro{padding:7px 9px;font-size:13.5px;gap:4px}.hd-pro svg{width:15px;height:15px}.hd-cta{padding:9px 10px;font-size:13.5px}}
