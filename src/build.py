@@ -65,9 +65,9 @@ def page(path, title, desc, body, crumbs=None, ld=None, js=""):
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}">
 <meta name="theme-color" content="#0B6E5C">
 <link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{BASE}/assets/style.css?v=6">
+<link rel="stylesheet" href="{BASE}/assets/style.css?v=7">
 <script>window.DL_BASE="{BASE}"</script>
-<script src="{BASE}/assets/app.js?v=2" defer></script>{f'<script src="{BASE}/assets/{js}?v=3" defer></script>' if js else ""}
+<script src="{BASE}/assets/app.js?v=3" defer></script>{f'<script src="{BASE}/assets/{js}?v=4" defer></script>' if js else ""}
 {ldj}
 </head>
 <body>
@@ -98,15 +98,19 @@ def chips(name, opts, req=False):
     return '<div class="chips">' + "".join(f'<label><input type="radio" name="{name}" value="{v}"{" required" if req and i == 0 else ""}><span>{t}</span></label>' for i, (v, t) in enumerate(opts)) + "</div>"
 
 
+def champ_commune(ville="", label="Commune du logement"):
+    return f'''<div class="commune f"><span>{label}</span><div class="c-ligne"><input class="c-saisie" value="{e(ville)}" placeholder="Code postal ou nom de la ville" autocomplete="off" aria-label="{label}"><button type="button" class="c-loc">Me localiser</button></div><ul class="c-liste" hidden></ul>
+<input type="hidden" name="insee"><input type="hidden" name="cp"><input type="hidden" name="ville"></div>'''
+
+
 def form_devis(ville=""):
     return f'''<form class="panel" id="devis" data-api="devis" data-merci="Votre demande est envoyée." data-merci2="Des diagnostiqueurs certifiés de votre secteur vont vous contacter avec leur devis, en général sous 48 heures. Vous restez libre de choisir, sans engagement.">
 <h2>Recevez jusqu'à 3 devis gratuits</h2>
 <p class="verif">Chaque diagnostiqueur est vérifié : son numéro de certification est contrôlé dans l'annuaire officiel avant toute mise en relation.</p>
 <fieldset><legend>Pour</legend>{chips("op", [("vente", "Vendre"), ("location", "Louer"), ("autre", "Autre (travaux, achat, aides)")], True)}</fieldset>
 <fieldset><legend>Logement</legend>{chips("type", [("appartement", "Appartement"), ("maison", "Maison"), ("autre", "Local ou immeuble")], True)}</fieldset>
+{champ_commune(ville)}
 <div class="grid2">
-<label class="f">Code postal<input name="cp" inputmode="numeric" pattern="[0-9AB]{{5}}" maxlength="5" required autocomplete="postal-code"></label>
-<label class="f">Ville<input name="ville" value="{e(ville)}" required autocomplete="address-level2"></label>
 <label class="f">Surface (m²)<input name="surface" inputmode="numeric" maxlength="5" required></label>
 <label class="f">Année de construction<select name="annee" required><option value="">Choisir</option><option value="avant1949">Avant 1949</option><option value="1949-1997">De 1949 à juin 1997</option><option value="apres1997">Après juillet 1997</option><option value="nsp">Je ne sais pas</option></select></label>
 </div>
@@ -267,12 +271,12 @@ def build():
     exemple = '<div class="demande ex"><span class="ex-tag">Exemple de demande</span><b>Maison de 110 m² à Vienne (38200)</b><br><span class="note">Vente · construite entre 1949 et 1997 · sous 15 jours</span><br>Diagnostics : DPE, amiante, électricité, gaz, termites<br><span class="btn" style="margin-top:10px;pointer-events:none">Voir le contact (1 crédit)</span></div>'
     body = f'''<section class="hero pro-hero"><div>
 <h1>Des clients près de chez vous, sans démarcher</h1>
-<p class="lead">Diagnostiqueur immobilier certifié ? Recevez les demandes de devis des particuliers de vos départements : vente, location, DPE, audit, packs complets.</p>
+<p class="lead">Diagnostiqueur immobilier certifié ? Recevez les demandes de devis des particuliers autour de chez vous, dans le rayon que vous choisissez : vente, location, DPE, audit, packs complets.</p>
 <ul class="trust"><li>Inscription gratuite</li><li>3 contacts offerts</li><li>Sans abonnement, sans engagement</li></ul>
 <div class="panel inscr"><h2>Créer mon compte gratuit</h2><div id="pro" data-redirect="{BASE}/espace-pro/"><p class="note">Chargement...</p></div></div>
 </div>{exemple}</section>
 <h2>Comment ça marche</h2>
-<ol class="steps"><li><b>Créez votre compte avec votre e-mail.</b> Pas de mot de passe : un code vous est envoyé.</li><li><b>Indiquez vos départements et votre numéro de certification.</b> Nous le vérifions dans l'annuaire officiel des diagnostiqueurs, en général sous 24 heures.</li><li><b>Recevez une alerte à chaque demande</b> de votre secteur, avec le détail du logement : type, surface, année, diagnostics, délai.</li><li><b>Débloquez les contacts qui vous intéressent.</b> Vous appelez le client et lui envoyez votre devis.</li></ol>
+<ol class="steps"><li><b>Créez votre compte avec votre e-mail.</b> Pas de mot de passe : un code vous est envoyé.</li><li><b>Indiquez votre ville, votre rayon d'intervention et votre numéro de certification.</b> Nous le vérifions dans l'annuaire officiel des diagnostiqueurs, en général sous 24 heures.</li><li><b>Recevez une alerte à chaque demande</b> de votre secteur, avec le détail du logement : type, surface, année, diagnostics, délai.</li><li><b>Débloquez les contacts qui vous intéressent.</b> Vous appelez le client et lui envoyez votre devis.</li></ol>
 <h2>Pourquoi s'inscrire</h2>
 <div class="cards">
 <div class="card"><b>Des demandes qualifiées</b><span>Chaque demande précise le logement et les diagnostics voulus : vous savez avant d'appeler si elle vous intéresse.</span></div>
@@ -311,11 +315,11 @@ def build():
 <p><b>Données collectées :</b> la description du logement (vente ou location, type, surface, année de construction, code postal, ville, diagnostics souhaités, délai), votre nom, votre téléphone, votre e-mail et vos éventuelles précisions.</p>
 <p><b>Finalité :</b> transmettre votre demande à des diagnostiqueurs certifiés de votre secteur pour qu'ils vous contactent avec un devis.</p>
 <p><b>Base légale :</b> votre consentement, donné en cochant la case du formulaire. Vous pouvez le retirer à tout moment en nous écrivant ; cela n'affecte pas les transmissions déjà faites.</p>
-<p><b>Destinataires :</b> la description de votre logement (sans vos coordonnées) est visible par les diagnostiqueurs vérifiés qui couvrent votre département. Vos coordonnées ne sont communiquées qu'à <b>3 diagnostiqueurs vérifiés au maximum</b>, qui choisissent de répondre à votre demande. Elles ne sont jamais vendues ni louées à d'autres entreprises, ni utilisées pour de la publicité.</p>
+<p><b>Destinataires :</b> la description de votre logement et votre commune (sans vos coordonnées) sont visibles par les diagnostiqueurs vérifiés qui interviennent dans votre secteur. Vos coordonnées ne sont communiquées qu'à <b>3 diagnostiqueurs vérifiés au maximum</b>, qui choisissent de répondre à votre demande. Elles ne sont jamais vendues ni louées à d'autres entreprises, ni utilisées pour de la publicité.</p>
 <p><b>Durée de conservation :</b> 12 mois après votre demande, puis suppression.</p>
 <p>Une fois vos coordonnées transmises, chaque diagnostiqueur est responsable de l'usage qu'il en fait pour vous établir un devis.</p>
 <h2>3. Les comptes des professionnels</h2>
-<p><b>Données collectées :</b> e-mail, nom, entreprise, téléphone, numéro de certification, ville, départements couverts, historique des contacts débloqués et des crédits.</p>
+<p><b>Données collectées :</b> e-mail, nom, entreprise, téléphone, numéro de certification, ville de base, rayon d'intervention, départements couverts, historique des contacts débloqués et des crédits.</p>
 <p><b>Finalités :</b> créer et gérer le compte, vérifier la certification, envoyer les alertes de nouvelles demandes, gérer les crédits.</p>
 <p><b>Base légale :</b> l'exécution des <a href="{BASE}/conditions-professionnels/">conditions des professionnels</a> acceptées à l'inscription, et notre intérêt légitime à ne mettre en relation les particuliers qu'avec des professionnels certifiés.</p>
 <p><b>Durée de conservation :</b> tant que le compte est actif ; le compte peut être supprimé à tout moment depuis l'espace pro, ce qui efface ses données. Les comptes inactifs depuis 3 ans sont supprimés.</p>
@@ -326,11 +330,12 @@ def build():
 <tr><td>Resend</td><td>Envoi des e-mails (codes, alertes)</td><td>États-Unis</td></tr>
 <tr><td>GitHub Pages</td><td>Hébergement des pages du site</td><td>États-Unis</td></tr></table></div>
 <p>Les transferts vers les États-Unis sont encadrés par le cadre de protection des données UE et États-Unis (Data Privacy Framework) ou par les clauses contractuelles types de la Commission européenne.</p>
-<h2>5. Cookies et stockage local</h2>
+<h2>5. Localisation</h2><p>Le bouton « Me localiser » est facultatif. Il utilise la position de votre appareil, avec votre autorisation, uniquement pour trouver votre commune. Votre position n'est pas enregistrée : seule la commune choisie l'est. La recherche des communes passe par l'API Géo de l'État (geo.api.gouv.fr).</p>
+<h2>6. Cookies et stockage local</h2>
 <p>{NOM} n'utilise <b>aucun cookie publicitaire ni de mesure d'audience</b>, et aucun outil de suivi d'un site tiers. Les polices de caractères sont hébergées sur le site lui-même. Seul l'espace pro garde, dans le stockage local de votre navigateur, un jeton de connexion pour que vous restiez connecté. Il est effacé quand vous vous déconnectez. Ce stockage est strictement nécessaire au service demandé : il ne nécessite pas de consentement.</p>
-<h2>6. Sécurité</h2><p>Les échanges sont chiffrés (HTTPS). Les codes de connexion et les jetons de session sont enregistrés sous forme d'empreinte, jamais en clair. L'accès aux données est limité à l'éditeur.</p>
-<h2>7. Vos droits</h2><p>Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité sur vos données, ainsi que du droit de retirer votre consentement et de définir des directives sur le sort de vos données après votre décès. Écrivez à <a href="mailto:{CONTACT}">{CONTACT}</a> : nous répondons sous un mois. Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la CNIL (cnil.fr).</p>
-<h2>8. Modifications</h2><p>Cette politique peut évoluer, par exemple à l'ouverture de la vente de crédits aux professionnels. La date de mise à jour est indiquée en haut de la page.</p></div>""", [("Confidentialité", "")])
+<h2>7. Sécurité</h2><p>Les échanges sont chiffrés (HTTPS). Les codes de connexion et les jetons de session sont enregistrés sous forme d'empreinte, jamais en clair. L'accès aux données est limité à l'éditeur.</p>
+<h2>8. Vos droits</h2><p>Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité sur vos données, ainsi que du droit de retirer votre consentement et de définir des directives sur le sort de vos données après votre décès. Écrivez à <a href="mailto:{CONTACT}">{CONTACT}</a> : nous répondons sous un mois. Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la CNIL (cnil.fr).</p>
+<h2>9. Modifications</h2><p>Cette politique peut évoluer, par exemple à l'ouverture de la vente de crédits aux professionnels. La date de mise à jour est indiquée en haut de la page.</p></div>""", [("Confidentialité", "")])
 
     page("/conditions-utilisation/", "Conditions d'utilisation", "Conditions d'utilisation du site " + NOM + " pour les particuliers.", f"""<div class="narrow legal"><h1>Conditions d'utilisation</h1><p class="note">{MAJ}</p>
 <h2>1. Le service</h2><p>{NOM} propose gratuitement des outils d'information sur les diagnostics immobiliers et un service de mise en relation avec des diagnostiqueurs immobiliers certifiés. L'utilisation du site vaut acceptation des présentes conditions.</p>
@@ -344,8 +349,8 @@ def build():
 
     page("/conditions-professionnels/", "Conditions des professionnels", "Conditions d'inscription et d'utilisation de l'espace diagnostiqueur de " + NOM + ".", f"""<div class="narrow legal"><h1>Conditions des professionnels</h1><p class="note">{MAJ}</p>
 <p>Ces conditions s'appliquent aux diagnostiqueurs immobiliers qui créent un compte sur {NOM}. Créer un compte vaut acceptation de ces conditions.</p>
-<h2>1. Inscription et vérification</h2><p>L'inscription est gratuite et réservée aux diagnostiqueurs immobiliers titulaires d'une certification en cours de validité. Le professionnel indique son nom, son numéro de certification et les départements où il intervient. Chaque inscription est vérifiée à la main dans l'annuaire officiel des diagnostiqueurs certifiés avant l'activation du compte. L'éditeur peut refuser, suspendre ou supprimer un compte si la certification ne peut pas être vérifiée, si elle expire ou en cas de plainte sérieuse d'un client.</p>
-<h2>2. Les demandes de devis</h2><p>Le professionnel voit les demandes des départements qu'il couvre, sans les coordonnées du client, et reçoit une alerte par e-mail à chaque nouvelle demande. Les coordonnées d'une demande ne sont communiquées qu'à 3 professionnels au maximum.</p>
+<h2>1. Inscription et vérification</h2><p>L'inscription est gratuite et réservée aux diagnostiqueurs immobiliers titulaires d'une certification en cours de validité. Le professionnel indique son nom, son numéro de certification et sa zone d'intervention (sa ville et un rayon en kilomètres, et éventuellement des départements entiers). Chaque inscription est vérifiée à la main dans l'annuaire officiel des diagnostiqueurs certifiés avant l'activation du compte. L'éditeur peut refuser, suspendre ou supprimer un compte si la certification ne peut pas être vérifiée, si elle expire ou en cas de plainte sérieuse d'un client.</p>
+<h2>2. Les demandes de devis</h2><p>Le professionnel voit les demandes de sa zone d'intervention, sans les coordonnées du client, et reçoit une alerte par e-mail à chaque nouvelle demande. Les coordonnées d'une demande ne sont communiquées qu'à 3 professionnels au maximum.</p>
 <h2>3. Crédits</h2><p>Débloquer les coordonnées d'un client coûte 1 crédit. 3 crédits sont offerts à l'inscription. Il n'y a pas d'abonnement. Les packs de crédits payants seront proposés ultérieurement ; leurs prix et conditions de vente seront alors publiés ici avant toute vente. Les crédits offerts n'ont pas de valeur monétaire et ne sont ni remboursables ni transférables.</p>
 <h2>4. Contact non valable</h2><p>Si le numéro et l'e-mail d'un client débloqué sont tous deux faux, le professionnel peut le signaler à <a href="mailto:{CONTACT}">{CONTACT}</a> dans les 7 jours : le crédit est recrédité après vérification.</p>
 <h2>5. Engagements du professionnel</h2><p>Le professionnel s'engage à n'utiliser les coordonnées des clients que pour répondre à leur demande de devis, à ne pas les revendre ni les utiliser pour de la prospection sans rapport, à respecter le RGPD pour ces données, et à contacter le client de façon courtoise. Il reste seul responsable de ses devis, de ses prestations, de son assurance et du respect de la réglementation des diagnostics immobiliers.</p>

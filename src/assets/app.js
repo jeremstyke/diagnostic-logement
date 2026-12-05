@@ -6,6 +6,55 @@
   function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function track(n) { try { navigator.sendBeacon && navigator.sendBeacon(API, JSON.stringify({ a: 'hit', n: n, p: location.pathname })); } catch (e) {} }
 
+
+  // 0. Choix de la commune (API Géo officielle de l'État) avec bouton « Me localiser ».
+  var GEO = 'https://geo.api.gouv.fr/communes';
+  window.dlCommune = function (root) {
+    if (!root || root.getAttribute('data-ok')) return; root.setAttribute('data-ok', '1');
+    var inp = root.querySelector('.c-saisie'), list = root.querySelector('.c-liste'), loc = root.querySelector('.c-loc');
+    var hid = function (n) { return root.querySelector('input[type=hidden][name="' + n + '"]'); };
+    var tm, last = '';
+    function choisir(c, cp) {
+      hid('insee').value = c.code; hid('cp').value = cp; hid('ville').value = c.nom;
+      inp.value = c.nom + ' (' + cp + ')'; last = inp.value; list.innerHTML = ''; list.hidden = true; root.classList.add('c-choisie');
+    }
+    function afficher(cs, cpTape) {
+      list.innerHTML = ''; if (!cs.length) { list.innerHTML = '<li class="c-vide">Aucune commune trouvée</li>'; list.hidden = false; return; }
+      cs.slice(0, 8).forEach(function (c) {
+        var cp = cpTape && (c.codesPostaux || []).indexOf(cpTape) >= 0 ? cpTape : (c.codesPostaux || [''])[0];
+        var li = document.createElement('li'); li.tabIndex = 0; li.textContent = c.nom + ' (' + cp + ')';
+        li.onmousedown = li.onclick = function (e) { e.preventDefault(); choisir(c, cp); };
+        li.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); choisir(c, cp); } };
+        list.appendChild(li);
+      });
+      list.hidden = false;
+    }
+    function chercher() {
+      var q = inp.value.trim(); if (q === last) return; last = q;
+      hid('insee').value = ''; hid('cp').value = ''; hid('ville').value = ''; root.classList.remove('c-choisie');
+      var url = /^\d{5}$/.test(q) ? GEO + '?codePostal=' + q + '&fields=nom,code,codesPostaux' : q.length >= 2 && !/^\d+$/.test(q) ? GEO + '?nom=' + encodeURIComponent(q) + '&fields=nom,code,codesPostaux&boost=population&limit=8' : '';
+      if (!url) { list.hidden = true; return; }
+      fetch(url).then(function (r) { return r.json(); }).then(function (cs) { if (inp.value.trim() === q) afficher(cs || [], /^\d{5}$/.test(q) ? q : ''); }).catch(function () {});
+    }
+    inp.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(chercher, 250); });
+    inp.addEventListener('blur', function () { setTimeout(function () { list.hidden = true; }, 200); });
+    inp.addEventListener('focus', function () { if (list.children.length && !root.classList.contains('c-choisie')) list.hidden = false; });
+    if (loc) {
+      if (!navigator.geolocation) loc.hidden = true;
+      loc.onclick = function () {
+        loc.disabled = true; loc.textContent = 'Localisation...';
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          fetch(GEO + '?lat=' + pos.coords.latitude + '&lon=' + pos.coords.longitude + '&fields=nom,code,codesPostaux').then(function (r) { return r.json(); }).then(function (cs) {
+            loc.disabled = false; loc.textContent = 'Me localiser';
+            if (cs && cs[0]) choisir(cs[0], (cs[0].codesPostaux || [''])[0]); else inp.focus();
+          }).catch(function () { loc.disabled = false; loc.textContent = 'Me localiser'; });
+        }, function () { loc.disabled = false; loc.textContent = 'Me localiser'; inp.focus(); }, { timeout: 10000, maximumAge: 600000 });
+      };
+    }
+    if (hid('insee').value) { last = inp.value.trim(); root.classList.add('c-choisie'); } else if (inp.value.trim()) chercher();
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.commune'), function (r) { window.dlCommune(r); });
+
   // 1. Quels diagnostics pour mon logement ?
   var q = $('#quiz');
   function quiz() {
@@ -91,7 +140,7 @@
     var params = new URLSearchParams(location.search);
     params.forEach(function (x, k) {
       var el = f.querySelector('[name="' + k + '"]');
-      if (!el) return;
+      if (!el || el.type === 'hidden') return;
       if (el.type === 'radio') { var r = f.querySelector('[name="' + k + '"][value="' + CSS.escape(x) + '"]'); if (r) r.checked = true; }
       else el.value = x;
     });
@@ -105,6 +154,7 @@
         else if (el.type === 'radio') { if (el.checked) data[el.name] = el.value; }
         else data[el.name] = el.value.trim();
       });
+      if (f.querySelector('input[type=hidden][name=insee]') && !f.querySelector('input[type=hidden][name=insee]').value) { st.textContent = 'Choisissez votre commune dans la liste.'; var ci = f.querySelector('.c-saisie'); if (ci) ci.focus(); return; }
       if (f.querySelector('[name=accord]') && !f.querySelector('[name=accord]').checked) { st.textContent = 'Cochez la case d’accord pour continuer.'; return; }
       btn.disabled = true; st.textContent = 'Envoi...';
       fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })

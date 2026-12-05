@@ -39,27 +39,31 @@
     var p = r.pro;
     var dem = r.demandes.map(function (d) {
       var dt = new Date(d.cree).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-      var tete = '<b>' + esc(L(d.type)) + ' ' + esc(d.surface) + ' m² à ' + esc(d.ville) + ' (' + esc(d.cp) + ')</b><br><span class="note">' + dt + ' · ' + esc(L(d.op)) + ' · construit ' + esc(L(d.annee)) + ' · ' + esc(L(d.delai)) + '</span><br>Diagnostics : ' + esc((d.diags || []).map(L).join(', ') || 'non précisé');
+      var tete = '<b>' + esc(L(d.type)) + ' ' + esc(d.surface) + ' m² à ' + esc(d.ville) + ' (' + esc(d.cp) + ')</b>' + (d.dist != null ? ' <span class="dist">à ' + d.dist + ' km</span>' : '') + '<br><span class="note">' + dt + ' · ' + esc(L(d.op)) + ' · construit ' + esc(L(d.annee)) + ' · ' + esc(L(d.delai)) + '</span><br>Diagnostics : ' + esc((d.diags || []).map(L).join(', ') || 'non précisé');
       var bas = d.debloquee ? '<div class="ok-box" style="margin-top:8px"><b>' + esc(d.nom) + '</b><br><a href="tel:' + esc(d.tel) + '">' + esc(d.tel) + '</a> · <a href="mailto:' + esc(d.email) + '">' + esc(d.email) + '</a>' + (d.message ? '<br>' + esc(d.message) : '') + '</div>'
         : d.complet ? '<p class="note">Déjà prise par 3 diagnostiqueurs.</p>'
         : '<button class="btn" data-id="' + d.id + '" style="margin-top:8px">Voir le contact (1 crédit)</button> <span class="note">' + d.pris + ' sur 3 déjà pris</span>';
       return '<div class="demande">' + tete + bas + '</div>';
-    }).join('') || '<p>' + (p.deps.length ? 'Aucune demande dans vos départements pour l’instant. Vous recevez un e-mail dès qu’une demande arrive.' : 'Indiquez vos départements ci-dessous pour voir les demandes de votre secteur.') + '</p>';
+    }).join('') || '<p>' + (p.deps.length || p.insee ? 'Aucune demande dans votre zone pour l’instant. Vous recevez un e-mail dès qu’une demande arrive.' : 'Indiquez votre ville et votre rayon ci-dessous pour voir les demandes de votre secteur.') + '</p>';
     box.innerHTML = '<div class="pro-tete"><p>Connecté : <b>' + esc(p.email) + '</b></p><p class="credits"><b>' + p.credits + '</b> crédit' + (p.credits > 1 ? 's' : '') + '</p></div>' +
       (p.statut === 'valide' ? '' : p.statut === 'attente' ? '<div class="panel" style="border-left:6px solid var(--E)"><b>Vérification en cours.</b> Nous vérifions votre numéro de certification dans l\u2019annuaire officiel des diagnostiqueurs, en général sous 24 heures. Vous recevrez un e-mail dès que votre compte sera activé : vous pourrez alors voir les contacts et recevoir les alertes.</div>'
         : p.statut === 'refuse' ? '<div class="panel" style="border-left:6px solid var(--warn)"><b>Numéro de certification non vérifié.</b> Corrigez-le dans votre profil ci-dessous : une nouvelle vérification sera lancée.</div>'
-        : '<div class="panel" style="border-left:6px solid var(--E)"><b>Dernière étape : complétez votre profil</b> (nom, numéro de certification et départements). Nous vérifions ensuite votre numéro dans l\u2019annuaire officiel des diagnostiqueurs avant d\u2019activer votre compte.</div>') +
+        : '<div class="panel" style="border-left:6px solid var(--E)"><b>Dernière étape : complétez votre profil</b> (nom, numéro de certification, ville et rayon d\u2019intervention). Nous vérifions ensuite votre numéro dans l\u2019annuaire officiel des diagnostiqueurs avant d\u2019activer votre compte.</div>') +
       '<h2>Demandes de votre secteur</h2><div id="dem">' + dem + '</div>' +
       '<p class="note">Vos 3 premiers contacts sont offerts. Les packs de crédits arrivent bientôt.</p>' +
       '<h2>Mon profil</h2><form class="panel" id="f3"><div class="grid2">' +
       '<label class="f">Nom et prénom<input name="nom" required value="' + esc(p.nom) + '"></label><label class="f">Entreprise<input name="entreprise" value="' + esc(p.entreprise) + '"></label>' +
       '<label class="f">Téléphone<input name="tel" type="tel" value="' + esc(p.tel) + '"></label><label class="f">Numéro de certification<input name="certif" required value="' + esc(p.certif) + '"><small class="note">Vérifié par nos soins dans l\u2019annuaire officiel.</small></label>' +
-      '<label class="f">Ville de base<input name="ville" value="' + esc(p.ville) + '"></label><label class="f">Départements couverts<input name="deps" placeholder="Exemple : 38, 69, 73" value="' + esc(p.deps.join(', ')) + '"></label></div>' +
+      '</div><div class="commune f"><span>Ville où vous êtes basé</span><div class="c-ligne"><input class="c-saisie" value="' + esc(p.ville ? p.ville : '') + '" placeholder="Code postal ou nom de la ville" autocomplete="off"><button type="button" class="c-loc">Me localiser</button></div><ul class="c-liste" hidden></ul><input type="hidden" name="insee" value="' + esc(p.insee) + '"><input type="hidden" name="cp"><input type="hidden" name="ville" value="' + esc(p.ville) + '"></div>' +
+      '<div class="grid2"><label class="f">Rayon d\u2019intervention<select name="rayon">' + [10, 20, 30, 50, 80, 120].map(function (k) { return '<option value="' + k + '"' + (k === p.rayon ? ' selected' : '') + '>' + k + ' km</option>'; }).join('') + '</select></label>' +
+      '<label class="f">Départements entiers en plus (facultatif)<input name="deps" placeholder="Exemple : 38, 69" value="' + esc(p.deps.join(', ')) + '"></label></div>' +
       '<button class="btn full">Enregistrer</button><p class="status"></p></form>' +
       '<p style="margin-top:24px"><button class="lien" id="deco">Me déconnecter</button> · <button class="lien" id="sup" style="color:var(--warn)">Supprimer mon compte</button></p>';
+    if (window.dlCommune) window.dlCommune(box.querySelector('#f3 .commune'));
     document.getElementById('f3').onsubmit = function (e) {
       e.preventDefault(); var f = this, st = f.querySelector('.status'); st.textContent = 'Enregistrement...';
-      call({ a: 'profil', s: S, nom: f.nom.value, entreprise: f.entreprise.value, tel: f.tel.value, certif: f.certif.value, ville: f.ville.value, deps: f.deps.value }).then(function (r) { if (r.ok) charger(); else st.textContent = 'Enregistrement impossible.'; });
+      if (!f.insee.value) { st.textContent = 'Choisissez votre ville dans la liste.'; return; }
+      call({ a: 'profil', s: S, nom: f.nom.value, entreprise: f.entreprise.value, tel: f.tel.value, certif: f.certif.value, insee: f.insee.value, rayon: f.rayon.value, deps: f.deps.value }).then(function (r) { if (r.ok) charger(); else st.textContent = 'Enregistrement impossible.'; });
     };
     Array.prototype.forEach.call(box.querySelectorAll('button[data-id]'), function (b) {
       b.onclick = function () {
