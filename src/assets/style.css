@@ -86,3 +86,47 @@ footer .cols div{display:grid;gap:4px;align-content:start}
 .hp{position:absolute;left:-9999px}
 :focus-visible{outline:3px solid #9fd3c6;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* carte de France des villes */
+.carte{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 4px;max-width:680px}
+.carte svg{width:100%;height:auto;display:block}
+.carte .fr{fill:#E4EEEB;stroke:#9DB8B1;stroke-width:1.5;stroke-linejoin:round}
+.carte .pt circle{fill:var(--brand);stroke:#fff;stroke-width:2.5;transition:r .15s}
+.carte .pt:hover circle,.carte .pt:focus circle{fill:var(--F);r:12}
+.carte .pt text{font:700 21px "Atkinson Hyperlegible",sans-serif;fill:var(--ink);paint-order:stroke;stroke:#E4EEEB;stroke-width:4px;pointer-events:none}
+.carte-sel{margin:10px 0 8px}
+/* espace pro */
+.pro-tete{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.credits{background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px}
+.demande{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.lien{background:none;border:0;padding:0;font:inherit;color:var(--brand);text-decoration:underline;cursor:pointer}
+/* en-tête v2 */
+header.top{position:sticky;top:0;z-index:5}
+header.top .bar{min-height:62px;flex-wrap:nowrap}
+.hd-pro{margin-left:auto;font-weight:700;color:var(--ink);text-decoration:none;font-size:15px;white-space:nowrap}
+.hd-cta{padding:10px 14px;font-size:15px;white-space:nowrap}
+header nav.main{display:block;margin:0;border-top:1px solid var(--line);background:#FAFCFB}
+header nav.main .wrap{display:flex;gap:20px;overflow-x:auto;white-space:nowrap;min-height:44px;align-items:center;scrollbar-width:none;flex-wrap:nowrap}
+header nav.main .wrap::-webkit-scrollbar{display:none}
+header nav.main a{font-size:15px}
+@media(max-width:480px){.logo span{font-size:17px}.hd-pro{display:none}}
+.ctas{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+.btn.ghost{background:#fff;color:var(--brand2);border:1.5px solid var(--brand)}
+.btn.ghost:hover{background:#E4F2EE}
+.trust{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:#2C3E43;font-weight:700}
+.trust li:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--A);margin-right:8px;vertical-align:1px}
+/* page pros */
+.pro-hero{align-items:start}
+.inscr{margin-top:20px}
+.inscr h2{font-size:22px}
+.inscr .panel{border:0;box-shadow:none;padding:0}
+.demande.ex{position:relative;box-shadow:0 14px 40px rgba(20,38,43,.12);margin-top:30px;font-size:16px}
+.ex-tag{position:absolute;top:-12px;left:14px;background:var(--E);color:var(--ink);font:800 12.5px "Bricolage Grotesque",sans-serif;padding:3px 9px;border-radius:6px}
+.card b+span{display:block}
+div.card{cursor:default}
+div.card:hover{border-color:var(--line)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:8px 0}
+summary{font-weight:700;cursor:pointer}
+@media(max-width:820px){.pro-hero .demande.ex{display:block}}
+.verif{display:flex;gap:10px;align-items:flex-start;background:#E4F2EE;border-radius:10px;padding:10px 12px;font-size:15px;font-weight:700;color:var(--brand2);margin:0 0 16px}
+.verif:before{content:"\2713";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:13px}
+.inscr #pro h2{display:none}.inscr #pro p:first-of-type{margin-top:0}

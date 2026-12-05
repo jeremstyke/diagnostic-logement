@@ -31,7 +31,20 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
-def page(path, title, desc, body, crumbs=None, ld=None):
+LABELS = {"Paris", "Lyon", "Marseille", "Toulouse", "Bordeaux", "Nantes", "Lille", "Strasbourg", "Nice", "Rennes", "Brest", "Grenoble", "Dijon", "Limoges", "Ajaccio", "Perpignan", "Rouen"}
+GAUCHE = {"Bordeaux", "Nantes", "Perpignan", "Toulouse", "Ajaccio", "Rouen", "Limoges", "Rennes", "Dijon"}
+
+
+def carte():
+    """Carte de France cliquable (contour Natural Earth, projection simple) : un point par ville, avec un menu de secours."""
+    c = json.load(open(os.path.join(ROOT, "carte.json")))
+    pts = sorted(c["pts"], key=lambda x: x[0] == "Paris")
+    dots = "".join(f'<a href="{BASE}/diagnostic-immobilier/{slug(n)}/" class="pt"><title>Diagnostic immobilier à {e(n)}</title><circle cx="{x}" cy="{y}" r="9"/>' + (f'<text x="{float(x) + (-11 if n in GAUCHE else 11)}" y="{float(y) + (-16 if n == 'Lyon' else 6)}"{" text-anchor=\"end\"" if n in GAUCHE else ""}>{e(n)}</text>' if n in LABELS else "") + "</a>" for n, x, y in pts)
+    sel = '<label class="f carte-sel">Ou choisissez votre ville<select onchange="if(this.value)location.href=this.value"><option value="">Votre ville</option>' + "".join(f'<option value="{BASE}/diagnostic-immobilier/{slug(v)}/">{e(v)}</option>' for v, _ in sorted(VILLES, key=lambda x: slug(x[0]))) + "</select></label>"
+    return f'<div class="carte"><svg viewBox="-30 -10 {c["W"] + 110} {c["H"] + 20}" role="img" aria-label="Carte de France des villes"><path class="fr" d="{c["d"]}"/>{dots}</svg>{sel}</div>'
+
+
+def page(path, title, desc, body, crumbs=None, ld=None, js=""):
     url = SITE + path
     cr = ""
     if crumbs:
@@ -54,16 +67,17 @@ def page(path, title, desc, body, crumbs=None, ld=None):
 <link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{BASE}/assets/style.css?v=1">
+<link rel="stylesheet" href="{BASE}/assets/style.css?v=3">
 <script>window.DL_BASE="{BASE}"</script>
-<script src="{BASE}/assets/app.js?v=1" defer></script>
+<script src="{BASE}/assets/app.js?v=2" defer></script>{f'<script src="{BASE}/assets/{js}?v=2" defer></script>' if js else ""}
 {ldj}
 </head>
 <body>
-<header class="top"><div class="wrap">
+<header class="top"><div class="wrap bar">
 <a class="logo" href="{BASE}/">{LOGO}<span>{NOM}</span></a>
-<nav class="main" aria-label="Menu"><a href="{BASE}/">Quels diagnostics ?</a><a href="{BASE}/prix-dpe/">Prix</a><a href="{BASE}/dpe-location/">Location</a><a href="{BASE}/validite-diagnostics/">Validité</a><a href="{BASE}/devis/">Devis gratuits</a></nav>
-</div></header>
+<a class="hd-pro" href="{BASE}/diagnostiqueurs/">Espace pro</a>
+<a class="btn hd-cta" href="{BASE}/devis/">Devis gratuits</a>
+</div><nav class="main" aria-label="Menu"><div class="wrap"><a href="{BASE}/">Quels diagnostics ?</a><a href="{BASE}/prix-dpe/">Prix du DPE</a><a href="{BASE}/dpe-location/">DPE et location</a><a href="{BASE}/validite-diagnostics/">Validité</a><a href="{BASE}/diagnostic-immobilier/">Par ville</a></div></nav></header>
 <main class="wrap">
 {cr}
 {body}
@@ -71,7 +85,7 @@ def page(path, title, desc, body, crumbs=None, ld=None):
 <footer><div class="wrap"><div class="cols">
 <div><b>Outils gratuits</b><a href="{BASE}/">Quels diagnostics pour mon logement ?</a><a href="{BASE}/prix-dpe/">Prix d'un DPE</a><a href="{BASE}/dpe-location/">Puis-je louer mon logement ?</a><a href="{BASE}/validite-diagnostics/">Validité des diagnostics</a></div>
 <div><b>Diagnostic par ville</b>{"".join(f'<a href="{BASE}/diagnostic-immobilier/{slug(v)}/">{e(v)}</a>' for v, _ in VILLES[:8])}<a href="{BASE}/diagnostic-immobilier/">Toutes les villes</a></div>
-<div><b>{NOM}</b><a href="{BASE}/devis/">Demander des devis</a><a href="{BASE}/diagnostiqueurs/">Vous êtes diagnostiqueur ?</a><a href="{BASE}/mentions-legales/">Mentions légales</a><a href="{BASE}/confidentialite/">Confidentialité</a></div>
+<div><b>{NOM}</b><a href="{BASE}/devis/">Demander des devis</a><a href="{BASE}/diagnostiqueurs/">Vous êtes diagnostiqueur ?</a><a href="{BASE}/espace-pro/">Espace pro</a><a href="{BASE}/mentions-legales/">Mentions légales</a><a href="{BASE}/confidentialite/">Confidentialité</a></div>
 </div><p class="note" style="color:#9FB2AE;margin-top:20px">Site indépendant, sans lien avec l'administration. Les règles citées viennent de service-public.gouv.fr et des textes officiels ; la réglementation peut évoluer.</p></div></footer>
 </body>
 </html>
@@ -89,6 +103,7 @@ def chips(name, opts, req=False):
 def form_devis(ville=""):
     return f'''<form class="panel" id="devis" data-api="devis" data-merci="Votre demande est envoyée." data-merci2="Des diagnostiqueurs certifiés de votre secteur vont vous contacter avec leur devis, en général sous 48 heures. Vous restez libre de choisir, sans engagement.">
 <h2>Recevez jusqu'à 3 devis gratuits</h2>
+<p class="verif">Chaque diagnostiqueur est vérifié : son numéro de certification est contrôlé dans l'annuaire officiel avant toute mise en relation.</p>
 <fieldset><legend>Pour</legend>{chips("op", [("vente", "Vendre"), ("location", "Louer"), ("autre", "Autre (travaux, achat, aides)")], True)}</fieldset>
 <fieldset><legend>Logement</legend>{chips("type", [("appartement", "Appartement"), ("maison", "Maison"), ("autre", "Local ou immeuble")], True)}</fieldset>
 <div class="grid2">
@@ -109,7 +124,7 @@ def form_devis(ville=""):
 <label class="consent"><input type="checkbox" name="accord" value="oui"> <span>J'accepte que ma demande et mes coordonnées soient transmises à 3 diagnostiqueurs certifiés au maximum, pour qu'ils me contactent avec leur devis. <a href="{BASE}/confidentialite/">En savoir plus</a></span></label>
 <button class="btn full" type="submit">Recevoir mes devis gratuits</button>
 <p class="status" role="status" aria-live="polite"></p>
-<p class="note">Gratuit et sans engagement. Vos coordonnées ne sont ni vendues à d'autres entreprises ni utilisées pour de la publicité.</p>
+<p class="note">Gratuit et sans engagement. Vos coordonnées sont transmises uniquement à des diagnostiqueurs vérifiés, jamais vendues à d'autres entreprises ni utilisées pour de la publicité.</p>
 </form>'''
 
 
@@ -136,10 +151,12 @@ def build():
     org = {"@type": "WebSite", "name": NOM, "url": SITE + "/"}
 
     # Accueil
-    villes_html = '<ul class="villes">' + "".join(f'<li><a href="{BASE}/diagnostic-immobilier/{slug(v)}/">{e(v)}</a></li>' for v, _ in VILLES) + "</ul>"
+    villes_html = carte()
     body = f'''<section class="hero"><div>
-<h1>Diagnostic immobilier : sachez ce qu'il vous faut, et payez le juste prix</h1>
-<p class="lead">Vente ou location : répondez à 7 questions pour connaître vos diagnostics obligatoires, puis recevez jusqu'à 3 devis de diagnostiqueurs certifiés près de chez vous. Gratuit et sans engagement.</p>
+<h1>Vos diagnostics immobiliers, au juste prix</h1>
+<p class="lead">Vente ou location : sachez en 1 minute quels diagnostics sont obligatoires, puis recevez jusqu'à 3 devis de diagnostiqueurs certifiés près de chez vous.</p>
+<div class="ctas"><a class="btn" href="{BASE}/devis/">Recevoir 3 devis gratuits</a><a class="btn ghost" href="#quiz">Quels diagnostics pour moi ?</a></div>
+<ul class="trust"><li>Gratuit et sans engagement</li><li>Diagnostiqueurs certifiés et vérifiés</li><li>3 devis au maximum, pas de harcèlement</li></ul>
 </div>{SCALE}</section>
 {QUIZ}
 <h2>Nos outils gratuits</h2>
@@ -150,7 +167,7 @@ def build():
 <a class="card" href="{BASE}/devis/"><b>Devis gratuits</b><span>Jusqu'à 3 diagnostiqueurs certifiés de votre secteur.</span></a>
 </div>
 <h2>Comment ça marche</h2>
-<ol class="steps"><li><b>Vous décrivez votre logement</b> en une minute : ville, surface, année, vente ou location.</li><li><b>Des diagnostiqueurs certifiés de votre secteur</b> reçoivent votre demande. Trois au maximum, pour ne pas être harcelé.</li><li><b>Ils vous envoient leur devis</b>, en général sous 48 heures. Vous comparez et choisissez librement.</li></ol>
+<ol class="steps"><li><b>Vous décrivez votre logement</b> en une minute : ville, surface, année, vente ou location.</li><li><b>Des diagnostiqueurs certifiés de votre secteur</b> reçoivent votre demande. Trois au maximum, pour ne pas être harcelé. Chaque professionnel est vérifié à la main dans l'annuaire officiel des diagnostiqueurs certifiés avant de pouvoir vous contacter.</li><li><b>Ils vous envoient leur devis</b>, en général sous 48 heures. Vous comparez et choisissez librement.</li></ol>
 <h2>Diagnostic immobilier dans votre ville</h2>
 {villes_html}
 {SOURCES}'''
@@ -241,39 +258,48 @@ def build():
 <p>Les prix sont libres. En moyenne en France, un DPE coûte 100 à 160 € pour un studio ou un T2, environ 188 € pour un T3 et environ 245 € pour une maison. Les tarifs à {e(v)} peuvent être plus élevés ou plus bas selon les frais de déplacement et la demande : comparer plusieurs devis est le meilleur moyen de payer le juste prix. <a href="{BASE}/prix-dpe/">Estimer le prix de mon DPE</a></p>
 <h2>Les diagnostics à prévoir à {e(v)}</h2>
 <p>Ils dépendent de l'année de construction, des installations et de la commune : le plomb pour un logement d'avant 1949, l'amiante pour un permis d'avant juillet 1997, l'électricité et le gaz pour une installation de plus de 15 ans. Les termites et les mérules ne sont obligatoires que si la commune est dans une zone fixée par arrêté préfectoral : votre diagnostiqueur ou la mairie de {e(v)} vous le dira. <a href="{BASE}/">Faire le test en 1 minute</a></p>
-<h2>Vérifier qu'un diagnostiqueur est certifié</h2>
-<p>Seul un diagnostiqueur certifié peut établir vos diagnostics. Vous pouvez vérifier son certificat dans l'annuaire officiel du ministère du Logement (diagnostiqueurs.din.developpement-durable.gouv.fr), qui permet aussi de chercher les diagnostiqueurs autour de {e(v)}.</p>
 {('<h2>Autres villes proches</h2><p>' + " · ".join(f'<a href="{BASE}/diagnostic-immobilier/{slug(x)}/">{e(x)}</a>' for x in voisines) + '</p>') if voisines else ''}
 </div>'''
         urls.append(page(f"/diagnostic-immobilier/{slug(v)}/", f"Diagnostic immobilier à {v} : devis gratuits de diagnostiqueurs certifiés", f"DPE, amiante, plomb, électricité à {v} ({dep}) : diagnostics obligatoires, prix moyens et jusqu'à 3 devis gratuits de diagnostiqueurs certifiés.", body, [("Par ville", "/diagnostic-immobilier/"), (v, "")]))
 
-    # Diagnostiqueurs
-    body = f'''<div class="narrow"><h1>Vous êtes diagnostiqueur immobilier ?</h1>
-<p class="lead">Recevez des demandes de devis de particuliers de votre secteur : vente, location, DPE, audit, packs complets.</p>
-<ol class="steps"><li><b>Vous choisissez votre zone</b> et vos diagnostics.</li><li><b>Vous recevez une alerte</b> à chaque demande dans votre secteur, avec le détail du logement.</li><li><b>Une demande est partagée entre 3 diagnostiqueurs au maximum</b>, pour qu'elle garde sa valeur.</li></ol>
-<p><b>L'inscription est gratuite pendant le lancement.</b> Laissez vos coordonnées, nous vous prévenons dès que des demandes arrivent dans votre zone.</p>
-<form class="panel" data-api="pro" data-merci="Merci, votre inscription est enregistrée." data-merci2="Nous vous écrivons dès que des demandes arrivent dans votre secteur.">
-<div class="grid2"><label class="f">Nom et prénom<input name="nom" required autocomplete="name"></label><label class="f">Entreprise<input name="entreprise" autocomplete="organization"></label>
-<label class="f">E-mail<input name="email" type="email" required autocomplete="email"></label><label class="f">Téléphone<input name="tel" type="tel" autocomplete="tel"></label>
-<label class="f">Numéro de certification<input name="certif"></label><label class="f">Ville de base<input name="ville" required></label></div>
-<label class="f">Zone d'intervention<input name="zone" placeholder="Exemple : 30 km autour de Grenoble, ou départements 38 et 73"></label>
-<input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
-<button class="btn full" type="submit">M'inscrire gratuitement</button>
-<p class="status" role="status" aria-live="polite"></p>
-</form></div>'''
-    page("/diagnostiqueurs/", "Diagnostiqueurs immobiliers : recevez des demandes de devis", "Diagnostiqueur immobilier certifié ? Recevez des demandes de devis de particuliers dans votre secteur. Inscription gratuite pendant le lancement.", body, [("Diagnostiqueurs", "")])
+    # Diagnostiqueurs : page de recrutement
+    exemple = '<div class="demande ex"><span class="ex-tag">Exemple de demande</span><b>Maison de 110 m² à Vienne (38200)</b><br><span class="note">Vente · construite entre 1949 et 1997 · sous 15 jours</span><br>Diagnostics : DPE, amiante, électricité, gaz, termites<br><span class="btn" style="margin-top:10px;pointer-events:none">Voir le contact (1 crédit)</span></div>'
+    body = f'''<section class="hero pro-hero"><div>
+<h1>Des clients près de chez vous, sans démarcher</h1>
+<p class="lead">Diagnostiqueur immobilier certifié ? Recevez les demandes de devis des particuliers de vos départements : vente, location, DPE, audit, packs complets.</p>
+<ul class="trust"><li>Inscription gratuite</li><li>3 contacts offerts</li><li>Sans abonnement, sans engagement</li></ul>
+<div class="panel inscr"><h2>Créer mon compte gratuit</h2><div id="pro" data-redirect="{BASE}/espace-pro/"><p class="note">Chargement...</p></div></div>
+</div>{exemple}</section>
+<h2>Comment ça marche</h2>
+<ol class="steps"><li><b>Créez votre compte avec votre e-mail.</b> Pas de mot de passe : un code vous est envoyé.</li><li><b>Indiquez vos départements et votre numéro de certification.</b> Nous le vérifions dans l'annuaire officiel des diagnostiqueurs, en général sous 24 heures.</li><li><b>Recevez une alerte à chaque demande</b> de votre secteur, avec le détail du logement : type, surface, année, diagnostics, délai.</li><li><b>Débloquez les contacts qui vous intéressent.</b> Vous appelez le client et lui envoyez votre devis.</li></ol>
+<h2>Pourquoi s'inscrire</h2>
+<div class="cards">
+<div class="card"><b>Des demandes qualifiées</b><span>Chaque demande précise le logement et les diagnostics voulus : vous savez avant d'appeler si elle vous intéresse.</span></div>
+<div class="card"><b>3 diagnostiqueurs au maximum</b><span>Une demande n'est jamais vendue à tout le monde. Moins de concurrence, plus de chances de signer.</span></div>
+<div class="card"><b>Vous payez seulement ce que vous prenez</b><span>Pas d'abonnement : 1 crédit par contact débloqué. Vos 3 premiers contacts sont offerts.</span></div>
+<div class="card"><b>Seuls les certifiés</b><span>Chaque inscription est vérifiée à la main dans l'annuaire officiel. Les clients savent qu'ils parlent à un professionnel certifié.</span></div>
+</div>
+<h2>Questions fréquentes</h2>
+<details><summary>Combien ça coûte ?</summary><p>L'inscription est gratuite et vous recevez 3 crédits offerts, soit 3 contacts. Ensuite, chaque contact débloqué coûte 1 crédit, sans abonnement. Les packs de crédits seront proposés prochainement.</p></details>
+<details><summary>Pourquoi vérifier mon numéro de certification ?</summary><p>Seul un diagnostiqueur certifié peut réaliser des diagnostics immobiliers. Nous vérifions chaque numéro dans l'annuaire officiel du ministère du Logement avant d'activer le compte : c'est ce qui garantit la qualité du service pour les clients et pour vous.</p></details>
+<details><summary>Où viennent les demandes ?</summary><p>De particuliers qui vendent ou louent un logement et qui demandent des devis sur notre site, après avoir utilisé nos outils gratuits (diagnostics obligatoires, prix du DPE, location selon le DPE).</p></details>
+<details><summary>Puis-je supprimer mon compte ?</summary><p>Oui, à tout moment, en un clic depuis votre espace. Vos données sont alors effacées.</p></details>
+<p style="margin-top:28px"><a class="btn" href="#pro">Créer mon compte gratuit</a></p>'''
+    page("/diagnostiqueurs/", "Diagnostiqueurs immobiliers : recevez des demandes de clients", "Diagnostiqueur immobilier certifié ? Recevez gratuitement les demandes de devis des particuliers de vos départements. Inscription gratuite, 3 contacts offerts, sans abonnement.", body, [("Diagnostiqueurs", "")], js="pro.js")
+
+    page("/espace-pro/", "Espace diagnostiqueur", "Connectez-vous à votre espace diagnostiqueur pour voir les demandes de devis de votre secteur.", f'<div class="narrow"><h1>Espace diagnostiqueur</h1><div id="pro"><p class="note">Chargement...</p></div><noscript>Activez JavaScript pour vous connecter.</noscript></div>', [("Espace pro", "")], js="pro.js")
 
     # Légal
     page("/mentions-legales/", "Mentions légales", "Mentions légales du site " + NOM + ".", f'''<div class="narrow"><h1>Mentions légales</h1>
 <h2>Éditeur</h2><p>Jérémy Dacier-Jury, 9 passage des Tisserands, 38790 Charantonnay, France. Contact : contact@pdfdemarches.fr. Directeur de la publication : Jérémy Dacier-Jury.</p>
 <h2>Hébergement</h2><p>Site : GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Demandes de devis : Supabase, données hébergées dans l'Union européenne.</p>
-<h2>Indépendance et responsabilité</h2><p>{NOM} est un site indépendant, sans lien avec l'administration. Les règles et les prix sont donnés à titre indicatif d'après les sources officielles citées ; la réglementation peut évoluer. Les diagnostics sont réalisés par des diagnostiqueurs certifiés indépendants, seuls responsables de leurs prestations et de leurs devis.</p></div>''', [("Mentions légales", "")])
+<h2>Indépendance et responsabilité</h2><p>{NOM} est un site indépendant, sans lien avec l'administration. Les règles et les prix sont donnés à titre indicatif d'après les sources officielles citées ; la réglementation peut évoluer. Les diagnostics sont réalisés par des diagnostiqueurs certifiés indépendants, seuls responsables de leurs prestations et de leurs devis. Le numéro de certification de chaque diagnostiqueur inscrit est vérifié dans l'annuaire officiel du ministère du Logement avant l'activation de son compte.</p></div>''', [("Mentions légales", "")])
     page("/confidentialite/", "Confidentialité et données personnelles", "Comment " + NOM + " utilise les données de vos demandes de devis.", f'''<div class="narrow"><h1>Confidentialité</h1>
 <h2>Ce que nous collectons</h2><p>Quand vous demandez des devis : la description de votre logement, votre nom, votre téléphone, votre e-mail et votre ville. Les outils (quels diagnostics, prix, validité) fonctionnent dans votre navigateur : vos réponses ne sont pas enregistrées.</p>
 <h2>Pourquoi</h2><p>Uniquement pour transmettre votre demande à 3 diagnostiqueurs certifiés au maximum, avec votre accord, afin qu'ils vous envoient un devis. Vos coordonnées ne sont jamais vendues à d'autres entreprises ni utilisées pour de la publicité.</p>
 <h2>Combien de temps</h2><p>Les demandes sont effacées au bout de 12 mois. Les diagnostiqueurs qui vous ont contacté sont responsables des données que vous leur confiez ensuite.</p>
 <h2>Vos droits</h2><p>Vous pouvez demander l'accès, la correction ou la suppression de vos données à contact@pdfdemarches.fr. Vous pouvez aussi saisir la CNIL.</p>
-<h2>Diagnostiqueurs</h2><p>Les informations des diagnostiqueurs inscrits servent à leur envoyer des demandes de leur secteur. Ils peuvent demander leur suppression à tout moment à la même adresse.</p></div>''', [("Confidentialité", "")])
+<h2>Diagnostiqueurs</h2><p>Les informations des diagnostiqueurs inscrits (e-mail, nom, entreprise, certification, départements) servent à leur envoyer les demandes de leur secteur. Ils peuvent supprimer leur compte eux-mêmes à tout moment depuis leur espace.</p></div>''', [("Confidentialité", "")])
 
     # Favicon, robots, sitemap
     open(os.path.join(OUT, "assets", "favicon.svg"), "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' + "".join(f'<rect x="3" y="{3 + 4 * k}" width="{12 + 3 * k}" height="3" rx="1.5" fill="{c}"/>' for k, c in enumerate(["#00824A", "#4BA84A", "#B6CF3E", "#F2E52B", "#F5B52A", "#EC7A23", "#D7261E"])) + "</svg>")
