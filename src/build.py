@@ -81,9 +81,9 @@ def page(path, title, desc, body, crumbs=None, ld=None, js="", og=None):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{ogimg}">
 <meta name="theme-color" content="#0B6E5C">
 <link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{BASE}/assets/style.css?v=9">
+<link rel="stylesheet" href="{BASE}/assets/style.css?v=10">
 <script>window.DL_BASE="{BASE}"</script>
-<script src="{BASE}/assets/app.js?v=4" defer></script>{f'<script src="{BASE}/assets/{js}?v=4" defer></script>' if js else ""}
+<script src="{BASE}/assets/app.js?v=4" defer></script>{f'<script src="{BASE}/assets/{js}?v=5" defer></script>' if js else ""}
 {ldj}
 </head>
 <body>
@@ -99,7 +99,7 @@ def page(path, title, desc, body, crumbs=None, ld=None, js="", og=None):
 <footer><div class="wrap"><div class="cols">
 <div><b>Outils gratuits</b><a href="{BASE}/">Quels diagnostics pour mon logement ?</a><a href="{BASE}/prix-dpe/">Prix d'un DPE</a><a href="{BASE}/dpe-location/">Puis-je louer mon logement ?</a><a href="{BASE}/validite-diagnostics/">Validité des diagnostics</a><a href="{BASE}/guides/">Tous les guides</a></div>
 <div><b>Diagnostic par ville</b>{"".join(f'<a href="{BASE}/diagnostic-immobilier/{slug(v)}/">{e(v)}</a>' for v, _ in VILLES[:8])}<a href="{BASE}/diagnostic-immobilier/">Toutes les villes</a></div>
-<div><b>{NOM}</b><a href="{BASE}/devis/">Demander des devis</a><a href="{BASE}/diagnostiqueurs/">Vous êtes diagnostiqueur ?</a><a href="{BASE}/espace-pro/">Espace pro</a><a href="{BASE}/mentions-legales/">Mentions légales</a><a href="{BASE}/confidentialite/">Politique de confidentialité</a><a href="{BASE}/conditions-utilisation/">Conditions d'utilisation</a><a href="{BASE}/conditions-professionnels/">Conditions des professionnels</a></div>
+<div><b>{NOM}</b><a href="{BASE}/devis/">Demander des devis</a><a href="{BASE}/diagnostiqueurs/">Vous êtes diagnostiqueur ?</a><a href="{BASE}/espace-pro/">Espace pro</a><a href="{BASE}/mentions-legales/">Mentions légales</a><a href="{BASE}/confidentialite/">Politique de confidentialité</a><a href="{BASE}/conditions-utilisation/">Conditions d'utilisation</a><a href="{BASE}/conditions-professionnels/">Conditions des professionnels</a><a href="{BASE}/charte-professionnels/">Charte des diagnostiqueurs</a></div>
 </div><p class="note" style="color:#9FB2AE;margin-top:20px">Site indépendant, sans lien avec l'administration. Les règles citées viennent de service-public.gouv.fr et des textes officiels ; la réglementation peut évoluer.</p></div></footer>
 </body>
 </html>
@@ -212,7 +212,7 @@ def build():
 <div class="cards">{"".join(f'<a class="card" href="{BASE}/guides/{g["slug"]}/"><b>{e(g["h1"])}</b></a>' for g in GUIDES[:4])}</div>
 <p><a href="{BASE}/guides/">Tous les guides</a></p>
 <h2>Comment ça marche</h2>
-<ol class="steps"><li><b>Vous décrivez votre logement</b> en une minute : ville, surface, année, vente ou location.</li><li><b>Des diagnostiqueurs certifiés de votre secteur</b> reçoivent votre demande. Trois au maximum, pour ne pas être harcelé. Chaque professionnel est vérifié à la main dans l'annuaire officiel des diagnostiqueurs certifiés avant de pouvoir vous contacter.</li><li><b>Ils vous envoient leur devis</b>, en général sous 48 heures. Vous comparez et choisissez librement.</li></ol>
+<ol class="steps"><li><b>Vous décrivez votre logement</b> en une minute : ville, surface, année, vente ou location.</li><li><b>Des diagnostiqueurs certifiés de votre secteur</b> reçoivent votre demande. Trois au maximum, pour ne pas être harcelé. Chaque professionnel est vérifié à la main dans l'annuaire officiel des diagnostiqueurs certifiés et a signé notre <a href="{BASE}/charte-professionnels/">charte</a> avant de pouvoir vous contacter.</li><li><b>Ils vous envoient leur devis</b>, en général sous 48 heures. Vous comparez et choisissez librement.</li></ol>
 {PROBAND}
 <h2>Diagnostic immobilier dans votre ville</h2>
 {villes_html}
@@ -342,12 +342,13 @@ def build():
 <div class="panel inscr"><h2>Créer mon compte gratuit</h2><div id="pro" data-redirect="{BASE}/espace-pro/"><p class="note">Chargement...</p></div></div>
 </div>{exemple}</section>
 <h2>Comment ça marche</h2>
-<ol class="steps"><li><b>Créez votre compte avec votre e-mail.</b> Pas de mot de passe : un code vous est envoyé.</li><li><b>Indiquez votre ville, votre rayon d'intervention et votre numéro de certification.</b> Nous le vérifions dans l'annuaire officiel des diagnostiqueurs, en général sous 24 heures.</li><li><b>Recevez une alerte à chaque demande</b> de votre secteur, avec le détail du logement : type, surface, année, diagnostics, délai.</li><li><b>Débloquez les contacts qui vous intéressent.</b> Vous appelez le client et lui envoyez votre devis.</li></ol>
+<ol class="steps"><li><b>Acceptez la <a href="{BASE}/charte-professionnels/">charte des diagnostiqueurs</a> et créez votre compte avec votre e-mail.</b> Pas de mot de passe : un code vous est envoyé.</li><li><b>Indiquez votre ville, votre rayon d'intervention et votre numéro de certification.</b> Nous le vérifions dans l'annuaire officiel des diagnostiqueurs, en général sous 24 heures.</li><li><b>Recevez une alerte à chaque demande</b> de votre secteur, avec le détail du logement : type, surface, année, diagnostics, délai.</li><li><b>Débloquez les contacts qui vous intéressent.</b> Vous appelez le client et lui envoyez votre devis.</li></ol>
 <h2>Pourquoi s'inscrire</h2>
 <div class="cards">
 <div class="card"><b>Des demandes qualifiées</b><span>Chaque demande précise le logement et les diagnostics voulus : vous savez avant d'appeler si elle vous intéresse.</span></div>
 <div class="card"><b>3 diagnostiqueurs au maximum</b><span>Une demande n'est jamais vendue à tout le monde. Moins de concurrence, plus de chances de signer.</span></div>
 <div class="card"><b>Vous payez seulement ce que vous prenez</b><span>Pas d'abonnement : 1 crédit par contact débloqué. Vos 3 premiers contacts sont offerts.</span></div>
+<div class="card"><b>Une charte de qualité</b><span>Chaque diagnostiqueur signe la charte : réponse sous 48 heures, devis clairs, respect du client et de ses données.</span></div>
 <div class="card"><b>Seuls les certifiés</b><span>Chaque inscription est vérifiée à la main dans l'annuaire officiel. Les clients savent qu'ils parlent à un professionnel certifié.</span></div>
 </div>
 <h2>Questions fréquentes</h2>
@@ -413,9 +414,38 @@ def build():
 <h2>7. Signaler un problème</h2><p>Un diagnostiqueur vous a contacté de manière abusive, ou une information vous semble fausse ? Écrivez à <a href="mailto:{CONTACT}">{CONTACT}</a>.</p>
 <h2>8. Droit applicable</h2><p>Les présentes conditions sont soumises au droit français. En cas de litige, vous pouvez recourir gratuitement à un médiateur de la consommation ou saisir le tribunal compétent.</p></div>""", [("Conditions d'utilisation", "")])
 
+    page("/charte-professionnels/", "Charte des diagnostiqueurs", "La charte que chaque diagnostiqueur accepte avant de s'inscrire sur " + NOM + " : certification, devis clairs, respect des clients et de leurs données.", f"""<div class="narrow legal"><h1>Charte des diagnostiqueurs</h1><p class="note">Version 1 du 5 décembre 2026. Chaque diagnostiqueur l'accepte avant de créer son compte.</p>
+<p class="lead">{NOM} met des particuliers en relation avec des diagnostiqueurs qui s'engagent à les servir sérieusement. En m'inscrivant, je m'engage à :</p>
+<ol class="charte">
+<li><b>Être certifié.</b> Détenir une certification en cours de validité pour chaque diagnostic que je propose, et prévenir {NOM} sans délai si elle expire, est suspendue ou retirée.</li>
+<li><b>Être assuré.</b> Avoir une assurance de responsabilité civile professionnelle à jour, comme la loi l'exige.</li>
+<li><b>Répondre vite.</b> Contacter le client dans les 48 heures après avoir débloqué sa demande.</li>
+<li><b>Faire des devis clairs.</b> Proposer un devis écrit, avec un prix toutes taxes comprises, les diagnostics inclus et les frais de déplacement éventuels. Pas de frais cachés, pas de supplément imposé sur place sans accord.</li>
+<li><b>Respecter le client.</b> Rester courtois, ne pas insister s'il choisit un autre professionnel, ne pas le relancer de façon répétée.</li>
+<li><b>Protéger ses données.</b> Respecter les engagements sur les données des clients détaillés ci-dessous.</li>
+<li><b>Rester indépendant et impartial.</b> Respecter les règles d'indépendance des diagnostiqueurs : aucun lien ni avantage contraire à la loi avec le vendeur, le bailleur ou leurs intermédiaires.</li>
+<li><b>Travailler selon les règles.</b> Réaliser les diagnostics selon la réglementation en vigueur, remettre les rapports dans les délais convenus et enregistrer les DPE et audits auprès de l'ADEME.</li>
+<li><b>Être honnête.</b> Ne signaler comme faux que les contacts réellement injoignables, et ne pas créer plusieurs comptes.</li>
+</ol>
+<h2>Les données des clients</h2>
+<p>Quand je débloque une demande, je reçois le nom, le téléphone, l'e-mail et la commune d'un particulier. À partir de ce moment, je deviens responsable de l'usage que j'en fais, au sens du RGPD. Je m'engage à :</p>
+<ul class="charte">
+<li><b>Une seule finalité :</b> utiliser ces données uniquement pour répondre à sa demande de devis et, s'il me choisit, pour réaliser et facturer la prestation.</li>
+<li><b>Aucune revente ni transmission :</b> ne jamais vendre, louer, échanger ou communiquer ces données à quelqu'un d'autre, y compris à une agence, un artisan ou un autre diagnostiqueur, sauf accord exprès du client.</li>
+<li><b>Pas de prospection :</b> ne pas inscrire le client à une newsletter, une liste de diffusion ou une campagne commerciale sans son accord exprès, et ne pas le recontacter pour un autre sujet que sa demande.</li>
+<li><b>Une durée limitée :</b> effacer ses coordonnées s'il ne donne pas suite à mon devis, au plus tard 3 mois après le premier contact. S'il devient client, je les garde seulement le temps exigé par mes obligations légales et comptables.</li>
+<li><b>Des données en sécurité :</b> les garder sur des outils protégés (mot de passe, appareil verrouillé), et ne pas les laisser accessibles à des personnes non autorisées.</li>
+<li><b>Les droits du client :</b> répondre sans délai, et au plus tard dans un mois, s'il me demande d'accéder à ses données, de les corriger ou de les effacer ; l'effacer immédiatement s'il me demande de ne plus le contacter.</li>
+<li><b>Prévenir en cas de problème :</b> informer {NOM} sans délai en cas de perte, de vol ou de fuite de données de clients venues du site.</li>
+</ul>
+<p>Le non-respect de ces engagements entraîne la suppression immédiate du compte.</p>
+<h2>En cas de manquement</h2><p>Si un client se plaint sérieusement ou si un engagement n'est pas respecté, {NOM} peut suspendre ou supprimer le compte du diagnostiqueur, sans remboursement des crédits offerts. Les clients peuvent signaler un problème à <a href="mailto:contact@pdfdemarches.fr">contact@pdfdemarches.fr</a>.</p>
+<p>Voir aussi les <a href="{BASE}/conditions-professionnels/">conditions des professionnels</a>.</p></div>""", [("Charte des diagnostiqueurs", "")])
+
     page("/conditions-professionnels/", "Conditions des professionnels", "Conditions d'inscription et d'utilisation de l'espace diagnostiqueur de " + NOM + ".", f"""<div class="narrow legal"><h1>Conditions des professionnels</h1><p class="note">{MAJ}</p>
 <p>Ces conditions s'appliquent aux diagnostiqueurs immobiliers qui créent un compte sur {NOM}. Créer un compte vaut acceptation de ces conditions.</p>
 <h2>1. Inscription et vérification</h2><p>L'inscription est gratuite et réservée aux diagnostiqueurs immobiliers titulaires d'une certification en cours de validité. Le professionnel indique son nom, son numéro de certification et sa zone d'intervention (sa ville et un rayon en kilomètres, et éventuellement des départements entiers). Chaque inscription est vérifiée à la main dans l'annuaire officiel des diagnostiqueurs certifiés avant l'activation du compte. L'éditeur peut refuser, suspendre ou supprimer un compte si la certification ne peut pas être vérifiée, si elle expire ou en cas de plainte sérieuse d'un client.</p>
+<p>Avant de créer son compte, le professionnel accepte la <a href="{BASE}/charte-professionnels/">charte des diagnostiqueurs</a> ; la date et la version acceptées sont enregistrées. Un manquement à la charte peut entraîner la suspension ou la suppression du compte.</p>
 <h2>2. Les demandes de devis</h2><p>Le professionnel voit les demandes de sa zone d'intervention, sans les coordonnées du client, et reçoit une alerte par e-mail à chaque nouvelle demande. Les coordonnées d'une demande ne sont communiquées qu'à 3 professionnels au maximum.</p>
 <h2>3. Crédits</h2><p>Débloquer les coordonnées d'un client coûte 1 crédit. 3 crédits sont offerts à l'inscription. Il n'y a pas d'abonnement. Les packs de crédits payants seront proposés ultérieurement ; leurs prix et conditions de vente seront alors publiés ici avant toute vente. Les crédits offerts n'ont pas de valeur monétaire et ne sont ni remboursables ni transférables.</p>
 <h2>4. Contact non valable</h2><p>Si le numéro et l'e-mail d'un client débloqué sont tous deux faux, le professionnel peut le signaler à <a href="mailto:{CONTACT}">{CONTACT}</a> dans les 7 jours : le crédit est recrédité après vérification.</p>

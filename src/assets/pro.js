@@ -4,7 +4,7 @@
   var box = document.getElementById('pro');
   if (!box) return;
   var S = ''; try { S = localStorage.getItem('dl_s') || ''; } catch (e) {}
-  var email = '';
+  var email = '', charte = false;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function call(d) { return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) }).then(function (r) { return r.json(); }).catch(function () { return { error: 'reseau' }; }); }
   function setS(v) { S = v; try { v ? localStorage.setItem('dl_s', v) : localStorage.removeItem('dl_s'); } catch (e) {} }
@@ -13,9 +13,9 @@
 
   function connexion(msg) {
     box.innerHTML = '<div class="panel"><h2>Connexion à l’espace diagnostiqueur</h2><p>Pas de mot de passe : entrez votre e-mail, vous recevez un code à 6 chiffres. Le compte est créé à la première connexion, avec <b>3 crédits offerts</b>.</p><p class="note">Votre numéro de certification sera vérifié dans l\u2019annuaire officiel des diagnostiqueurs avant l\u2019activation du compte.</p>' +
-      '<form id="f1"><label class="f">Votre e-mail professionnel<input type="email" name="email" required autocomplete="email" value="' + esc(email) + '"></label><p class="note">En créant un compte, vous acceptez les <a href="' + (window.DL_BASE || '') + '/conditions-professionnels/">conditions des professionnels</a> et la <a href="' + (window.DL_BASE || '') + '/confidentialite/">politique de confidentialité</a>.</p><button class="btn full">Recevoir mon code</button><p class="status">' + esc(msg || '') + '</p></form></div>';
+      '<form id="f1"><label class="f">Votre e-mail professionnel<input type="email" name="email" required autocomplete="email" value="' + esc(email) + '"></label><label class="consent"><input type="checkbox" name="charte" required> <span>J\u2019ai lu et j\u2019accepte la <a href="' + (window.DL_BASE || '') + '/charte-professionnels/" target="_blank">charte des diagnostiqueurs</a> : certification, réponse sous 48 h, devis clairs, et usage des données des clients limité à leur demande, sans revente ni prospection.</span></label><p class="note">En créant un compte, vous acceptez aussi les <a href="' + (window.DL_BASE || '') + '/conditions-professionnels/">conditions des professionnels</a> et la <a href="' + (window.DL_BASE || '') + '/confidentialite/">politique de confidentialité</a>.</p><button class="btn full">Recevoir mon code</button><p class="status">' + esc(msg || '') + '</p></form></div>';
     document.getElementById('f1').onsubmit = function (e) {
-      e.preventDefault(); var st = this.querySelector('.status'); email = this.email.value.trim(); st.textContent = 'Envoi du code...';
+      e.preventDefault(); var st = this.querySelector('.status'); if (!this.charte.checked) { st.textContent = 'Acceptez la charte pour continuer.'; return; } charte = true; email = this.email.value.trim(); st.textContent = 'Envoi du code...';
       call({ a: 'code', email: email }).then(function (r) { if (r.ok) code(); else st.textContent = r.error === 'limite' ? 'Trop de codes demandés. Réessayez dans 15 minutes.' : r.error === 'email' ? 'Adresse e-mail invalide.' : 'Envoi impossible. Réessayez.'; });
     };
   }
@@ -25,9 +25,9 @@
     document.getElementById('autre').onclick = function () { connexion(); };
     document.getElementById('f2').onsubmit = function (e) {
       e.preventDefault(); var st = this.querySelector('.status'); st.textContent = 'Vérification...';
-      call({ a: 'connexion', email: email, code: this.code.value.trim() }).then(function (r) {
+      call({ a: 'connexion', email: email, code: this.code.value.trim(), charte: charte }).then(function (r) {
         if (r.ok) { setS(r.s); if (box.getAttribute('data-redirect')) location.href = box.getAttribute('data-redirect'); else charger(); }
-        else st.textContent = r.error === 'code' ? 'Code incorrect.' : r.error === 'expire' ? 'Code expiré : demandez-en un nouveau.' : r.error === 'essais' ? 'Trop d’essais : demandez un nouveau code.' : 'Connexion impossible.';
+        else st.textContent = r.error === 'code' ? 'Code incorrect.' : r.error === 'expire' ? 'Code expiré : demandez-en un nouveau.' : r.error === 'essais' ? 'Trop d’essais : demandez un nouveau code.' : r.error === 'charte' ? 'Acceptez la charte des diagnostiqueurs pour créer votre compte.' : 'Connexion impossible.';
       });
     };
   }
@@ -57,20 +57,20 @@
       '</div><div class="commune f"><span>Ville où vous êtes basé</span><div class="c-ligne"><input class="c-saisie" value="' + esc(p.ville ? p.ville : '') + '" placeholder="Code postal ou nom de la ville" autocomplete="off"><button type="button" class="c-loc">Me localiser</button></div><ul class="c-liste" hidden></ul><input type="hidden" name="insee" value="' + esc(p.insee) + '"><input type="hidden" name="cp"><input type="hidden" name="ville" value="' + esc(p.ville) + '"></div>' +
       '<div class="grid2"><label class="f">Rayon d\u2019intervention<select name="rayon">' + [10, 20, 30, 50, 80, 120].map(function (k) { return '<option value="' + k + '"' + (k === p.rayon ? ' selected' : '') + '>' + k + ' km</option>'; }).join('') + '</select></label>' +
       '<label class="f">Départements entiers en plus (facultatif)<input name="deps" placeholder="Exemple : 38, 69" value="' + esc(p.deps.join(', ')) + '"></label></div>' +
-      '<button class="btn full">Enregistrer</button><p class="status"></p></form>' +
+      (p.charte ? '' : '<label class="consent"><input type="checkbox" name="charte"> <span>J\u2019accepte la <a href="' + (window.DL_BASE || '') + '/charte-professionnels/" target="_blank">charte des diagnostiqueurs</a>.</span></label>') + '<button class="btn full">Enregistrer</button><p class="status"></p></form>' +
       '<p style="margin-top:24px"><button class="lien" id="deco">Me déconnecter</button> · <button class="lien" id="sup" style="color:var(--warn)">Supprimer mon compte</button></p>';
     if (window.dlCommune) window.dlCommune(box.querySelector('#f3 .commune'));
     document.getElementById('f3').onsubmit = function (e) {
       e.preventDefault(); var f = this, st = f.querySelector('.status'); st.textContent = 'Enregistrement...';
-      if (!f.insee.value) { st.textContent = 'Choisissez votre ville dans la liste.'; return; }
-      call({ a: 'profil', s: S, nom: f.nom.value, entreprise: f.entreprise.value, tel: f.tel.value, certif: f.certif.value, insee: f.insee.value, rayon: f.rayon.value, deps: f.deps.value }).then(function (r) { if (r.ok) charger(); else st.textContent = 'Enregistrement impossible.'; });
+      if (!f.insee.value) { st.textContent = 'Choisissez votre ville dans la liste.'; return; } if (f.charte && !f.charte.checked) { st.textContent = 'Acceptez la charte pour continuer.'; return; }
+      call({ a: 'profil', s: S, nom: f.nom.value, entreprise: f.entreprise.value, tel: f.tel.value, certif: f.certif.value, insee: f.insee.value, rayon: f.rayon.value, deps: f.deps.value, charte: !!(f.charte ? f.charte.checked : p.charte) }).then(function (r) { if (r.ok) charger(); else st.textContent = 'Enregistrement impossible.'; });
     };
     Array.prototype.forEach.call(box.querySelectorAll('button[data-id]'), function (b) {
       b.onclick = function () {
         b.disabled = true;
         call({ a: 'debloquer', s: S, id: b.getAttribute('data-id') }).then(function (r) {
           if (r.ok) charger();
-          else { b.disabled = false; b.insertAdjacentHTML('afterend', '<p class="note" style="color:var(--warn)">' + (r.error === 'credits' ? 'Plus de crédits disponibles.' : r.error === 'attente' ? 'Votre compte est en cours de vérification.' : r.error === 'profil' ? 'Complétez d’abord votre profil.' : r.error === 'complet' ? 'Déjà prise par 3 diagnostiqueurs.' : 'Impossible pour le moment.') + '</p>'); }
+          else { b.disabled = false; b.insertAdjacentHTML('afterend', '<p class="note" style="color:var(--warn)">' + (r.error === 'credits' ? 'Plus de crédits disponibles.' : r.error === 'attente' ? 'Votre compte est en cours de vérification.' : r.error === 'charte' ? 'Acceptez d\u2019abord la charte dans votre profil.' : r.error === 'profil' ? 'Complétez d’abord votre profil.' : r.error === 'complet' ? 'Déjà prise par 3 diagnostiqueurs.' : 'Impossible pour le moment.') + '</p>'); }
         });
       };
     });

@@ -198,3 +198,4 @@ form:not(.js-etapes) .d-nav .d-suiv,form:not(.js-etapes) .d-nav .d-prec{display:
 .d-err{color:var(--warn);font-weight:700;margin:14px 0 0}
 .d-recap{background:#F2FAF7;border-radius:10px;padding:10px 12px;font-weight:700;color:var(--brand2);margin:6px 0 14px}
 .d-recap:empty{display:none}
+.charte{padding-left:1.3em}.charte li{margin:10px 0;line-height:1.55}
