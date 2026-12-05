@@ -7,6 +7,7 @@
 import html, json, os, re, shutil, sys, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from guides import GUIDES
+import illus
 from datetime import date
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -37,6 +38,26 @@ def slug(s):
 
 LABELS = {"Paris", "Lyon", "Marseille", "Toulouse", "Bordeaux", "Nantes", "Lille", "Strasbourg", "Nice", "Rennes", "Brest", "Grenoble", "Dijon", "Limoges", "Ajaccio", "Perpignan", "Rouen"}
 GAUCHE = {"Bordeaux", "Nantes", "Perpignan", "Toulouse", "Ajaccio", "Rouen", "Limoges", "Rennes", "Dijon"}
+
+
+def partage(titre):
+    """Boutons de partage : le bouton principal ouvre le partage du téléphone, sinon les liens directs restent visibles."""
+    ico = {
+        "wa": '<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1.9 2 1.2 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/>',
+        "fb": '<path d="M14 8V6.3c0-.8.5-1 .9-1H17V2h-3c-3.3 0-4 2.4-4 4v2H8v3.4h2V22h4V11.4h2.7L17 8h-3z"/>',
+        "in": '<path d="M4.5 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM3 8.5h3V21H3zM9 8.5h2.9v1.7c.4-.8 1.4-2 3.6-2 3.1 0 3.5 2 3.5 4.6V21h-3v-7.3c0-1.3 0-2.8-1.8-2.8s-2.1 1.3-2.1 2.7V21H9z"/>',
+        "x": '<path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/>',
+        "mail": '<path d="M3 5h18v14H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m3 6 9 7 9-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+        "lien": '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+        "part": '<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    }
+    def b(k, cls, lib, extra=""):
+        return f'<a class="pt-{cls}" {extra} aria-label="{lib}" title="{lib}"><svg viewBox="0 0 24 24" aria-hidden="true">{ico[k]}</svg></a>'
+    return (f'<div class="partage" data-titre="{e(titre)}"><button type="button" class="pt-natif"><svg viewBox="0 0 24 24" aria-hidden="true">{ico["part"]}</svg>Partager</button>'
+            + b("wa", "wa", "Partager sur WhatsApp", 'data-r="wa"') + b("fb", "fb", "Partager sur Facebook", 'data-r="fb"')
+            + b("in", "in", "Partager sur LinkedIn", 'data-r="in"') + b("x", "x", "Partager sur X", 'data-r="x"')
+            + b("mail", "mail", "Envoyer par e-mail", 'data-r="mail"') + b("lien", "lien", "Copier le lien", 'data-r="lien" role="button" tabindex="0"')
+            + '<span class="pt-ok" role="status"></span></div>')
 
 
 def carte():
@@ -81,9 +102,9 @@ def page(path, title, desc, body, crumbs=None, ld=None, js="", og=None):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{ogimg}">
 <meta name="theme-color" content="#0B6E5C">
 <link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{BASE}/assets/style.css?v=10">
+<link rel="stylesheet" href="{BASE}/assets/style.css?v=11">
 <script>window.DL_BASE="{BASE}"</script>
-<script src="{BASE}/assets/app.js?v=4" defer></script>{f'<script src="{BASE}/assets/{js}?v=5" defer></script>' if js else ""}
+<script src="{BASE}/assets/app.js?v=5" defer></script>{f'<script src="{BASE}/assets/{js}?v=5" defer></script>' if js else ""}
 {ldj}
 </head>
 <body>
@@ -290,25 +311,30 @@ def build():
     # Guides
     MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
     df = lambda d: f"{int(d[8:10])} {MOIS[int(d[5:7]) - 1]} {d[:4]}"
-    cartes = "".join(f'<a class="card" href="{BASE}/guides/{g["slug"]}/"><b>{e(g["h1"])}</b><span>{e(g["desc"][:120])}...</span></a>' for g in GUIDES)
+    cartes = "".join(f'<a class="card card-img" href="{BASE}/guides/{g["slug"]}/"><img src="{BASE}/og/guides-{g["slug"]}-bandeau.webp" width="1200" height="480" alt="" loading="lazy"><b>{e(g["h1"])}</b><span>{e(g["desc"][:120])}...</span></a>' for g in reversed(GUIDES))
     urls.append(page("/guides/", "Guides du diagnostic immobilier : DPE, amiante, Carrez, audit", "Tous nos guides pour comprendre les diagnostics immobiliers : nouveau DPE 2026, loi Carrez, audit énergétique, amiante, électricité.", f'<h1>Guides du diagnostic immobilier</h1><p class="lead">Des explications claires, vérifiées sur les sources officielles, pour comprendre vos diagnostics avant de vendre ou de louer.</p><div class="cards">{cartes}</div>', [("Guides", "")], og=('Les guides du diagnostic immobilier', 'Guides')))
     for g in GUIDES:
         url = f"{SITE}/guides/{g['slug']}/"
         faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(r)}</p></details>" for q, r in g["faq"])
         autres = [x for x in GUIDES if x is not g][:3]
         corps = g["corps"].replace("{BASE}", BASE)
+        t = illus.theme(g["slug"])
+        OG[f"guides-{g['slug']}-bandeau"] = (g["h1"], "bandeau", t)
         body = f'''<article class="narrow guide"><h1>{e(g["h1"])}</h1>
 <p class="maj">Mis à jour le {df(g["date"])} · Vérifié sur les sources officielles</p>
+<figure class="g-img"><img src="{BASE}/og/guides-{g['slug']}-bandeau.webp" width="1200" height="480" alt="Illustration : {e(illus.LIBELLES[t].lower())}" fetchpriority="high"></figure>
+{partage(g["h1"])}
 <p class="lead">{e(g["chapo"])}</p>
 {corps}
 <section class="pro-band" style="margin:30px 0"><div><b>Besoin de ce diagnostic ?</b><span>Recevez jusqu'à 3 devis de diagnostiqueurs certifiés et vérifiés près de chez vous. Gratuit, sans engagement.</span></div><a class="btn" href="{BASE}/devis/">Devis gratuits</a></section>
 <h2>Questions fréquentes</h2>{faq}
+<div class="partage-fin"><b>Ce guide vous a aidé ? Partagez-le</b>{partage(g["h1"])}</div>
 <p class="src">Sources : {" ; ".join(e(x) for x in g["sources"])}.</p>
 <h2>À lire aussi</h2><div class="cards">{"".join(f'<a class="card" href="{BASE}/guides/{x["slug"]}/"><b>{e(x["h1"])}</b></a>' for x in autres)}</div>
 </article>'''
         ld = [{"@type": "Article", "headline": g["h1"], "description": g["desc"], "datePublished": g["date"], "dateModified": g["date"], "author": {"@type": "Organization", "name": NOM}, "publisher": {"@type": "Organization", "name": NOM}, "mainEntityOfPage": url},
               {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}} for q, r in g["faq"]]}]
-        urls.append(page(f"/guides/{g['slug']}/", g["titre"], g["desc"], body, [("Guides", "/guides/"), (g["h1"][:40] + ("..." if len(g["h1"]) > 40 else ""), "")], ld=ld, og=(g["h1"], "Guide")))
+        urls.append(page(f"/guides/{g['slug']}/", g["titre"], g["desc"], body, [("Guides", "/guides/"), (g["h1"][:40] + ("..." if len(g["h1"]) > 40 else ""), "")], ld=ld, og=(g["h1"], "Guide", t)))
 
     # Devis
     body = f'<div class="narrow"><h1>Devis de diagnostic immobilier gratuits</h1><p class="lead">Décrivez votre logement : jusqu\'à 3 diagnostiqueurs certifiés de votre secteur vous envoient leur devis. Gratuit, sans engagement.</p>{form_devis()}</div>'
@@ -482,13 +508,42 @@ h1{font:800 KSIZEpx/1.08 B,sans-serif;margin:22px 0 0;max-width:640px;letter-spa
 <div class="s">SCALE</div><div class="f">Gratuit · Diagnostiqueurs certifiés et vérifiés</div></div></body></html>"""
 
 
+OGGUIDE = """<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:B;font-weight:800;src:url(FONTS/bricolage-grotesque-latin-800-normal.woff2)}
+@font-face{font-family:A;font-weight:700;src:url(FONTS/atkinson-hyperlegible-latin-700-normal.woff2)}
+body{margin:0;width:1200px;height:630px;background:COUL;font-family:A,sans-serif;color:#14262B;overflow:hidden;position:relative}
+.o{position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
+.c{position:absolute;left:36px;top:36px;bottom:36px;width:720px;box-sizing:border-box;background:#fff;border-radius:34px;padding:54px 60px;box-shadow:0 24px 60px rgba(0,0,0,.18)}
+.logo{display:flex;align-items:center;gap:16px;font:800 30px B,sans-serif}
+.logo i{display:flex;flex-direction:column;gap:4px}.logo i b{display:block;height:6px;border-radius:3px}
+.k{display:inline-block;margin-top:44px;background:COUL;color:#fff;font:700 24px A,sans-serif;padding:8px 18px;border-radius:999px}
+h1{font:800 KSIZEpx/1.08 B,sans-serif;margin:20px 0 0;letter-spacing:-.01em}
+.f{position:absolute;left:60px;bottom:48px;font:700 23px A,sans-serif;color:#56686D}
+.i{position:absolute;right:58px;top:150px}
+</style></head><body><div class="o" style="width:520px;height:520px;right:-120px;top:-160px"></div><div class="o" style="width:300px;height:300px;right:220px;bottom:-190px"></div>
+<div class="i">ILLUS</div><div class="c"><div class="logo"><i>BARS</i>Diagnostic Logement</div><div class="k">KICKER</div><h1>TITLE</h1>
+<div class="f">Guide gratuit · Vérifié sur les sources officielles</div></div></body></html>"""
+
+HEROHTML = """<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:B;font-weight:800;src:url(FONTS/bricolage-grotesque-latin-800-normal.woff2)}
+body{margin:0;width:1200px;height:480px;background:COUL;overflow:hidden;position:relative;font-family:B,sans-serif}
+.o{position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
+.g{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.16) 2px,transparent 2.5px);background-size:28px 28px;-webkit-mask-image:linear-gradient(90deg,#000,transparent 60%)}
+.i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.l{position:absolute;left:48px;bottom:40px;color:#fff;font:800 34px B,sans-serif;opacity:.95}
+.e{position:absolute;right:48px;bottom:46px;display:flex;gap:6px}.e b{width:34px;height:10px;border-radius:5px}
+</style></head><body><div class="g"></div><div class="o" style="width:560px;height:560px;left:320px;top:-40px"></div><div class="o" style="width:240px;height:240px;right:-60px;top:-80px"></div>
+<div class="i">ILLUS</div><div class="l">LIB</div><div class="e">""" + "".join(f'<b style="background:{c}"></b>' for c in illus.ECHELLE) + """</div></body></html>"""
+
+
 def images_partage():
     import hashlib
     cache = os.path.join(ROOT, "og")
     os.makedirs(cache, exist_ok=True)
     idx_p = os.path.join(cache, "index.json")
     idx = json.load(open(idx_p)) if os.path.exists(idx_p) else {}
-    a_faire = {n: v for n, v in OG.items() if idx.get(n) != hashlib.md5(json.dumps(v).encode()).hexdigest() or not os.path.exists(os.path.join(cache, n + ".png"))}
+    cle = lambda v: hashlib.md5((json.dumps(v) + (illus.DESSINS[v[2]] + illus.COULEURS[v[2]] if len(v) > 2 else "")).encode()).hexdigest()
+    a_faire = {n: v for n, v in OG.items() if idx.get(n) != cle(v) or not os.path.exists(os.path.join(cache, n + ".png"))}
     if a_faire:
         try:
             from playwright.sync_api import sync_playwright
@@ -503,23 +558,42 @@ def images_partage():
         with sync_playwright() as p:
             b = p.chromium.launch()
             pg = b.new_page(viewport={"width": 1200, "height": 630})
-            for n, (titre, kicker) in a_faire.items():
-                size = 62 if len(titre) <= 40 else 50 if len(titre) <= 62 else 42
-                h = OGHTML.replace("FONTS", "../assets/fonts").replace("BARS", bars).replace("SCALE", scale).replace("KICKER", e(kicker)).replace("TITLE", e(titre)).replace("KSIZE", str(size))
+            for n, v in a_faire.items():
+                titre, kicker = v[0], v[1]
+                if n.endswith("-bandeau"):
+                    t = v[2]
+                    h = HEROHTML.replace("COUL", illus.COULEURS[t]).replace("ILLUS", illus.svg(t, 330)).replace("LIB", e(illus.LIBELLES[t]))
+                    pg.set_viewport_size({"width": 1200, "height": 480})
+                elif len(v) > 2:
+                    t = v[2]
+                    size = 60 if len(titre) <= 40 else 50 if len(titre) <= 62 else 43
+                    h = OGGUIDE.replace("COUL", illus.COULEURS[t]).replace("ILLUS", illus.svg(t, 330)).replace("BARS", bars).replace("KICKER", e(kicker)).replace("TITLE", e(titre)).replace("KSIZE", str(size))
+                    pg.set_viewport_size({"width": 1200, "height": 630})
+                else:
+                    size = 62 if len(titre) <= 40 else 50 if len(titre) <= 62 else 42
+                    h = OGHTML.replace("BARS", bars).replace("SCALE", scale).replace("KICKER", e(kicker)).replace("TITLE", e(titre)).replace("KSIZE", str(size))
+                    pg.set_viewport_size({"width": 1200, "height": 630})
+                h = h.replace("FONTS", "../assets/fonts")
                 tmp = os.path.join(cache, "_tmp.html")
                 open(tmp, "w", encoding="utf-8").write(h)
                 pg.goto("file://" + tmp)
                 pg.evaluate("document.fonts.ready")
                 pg.wait_for_timeout(150)
                 pg.screenshot(path=os.path.join(cache, n + ".png"))
-                idx[n] = hashlib.md5(json.dumps([titre, kicker]).encode()).hexdigest()
+                idx[n] = cle(v)
             b.close()
+            os.remove(os.path.join(cache, "_tmp.html"))
         json.dump(idx, open(idx_p, "w"), indent=0)
         print(len(a_faire), "images de partage dessinées")
     os.makedirs(os.path.join(OUT, "og"), exist_ok=True)
+    from PIL import Image
     for n in OG:
         f = os.path.join(cache, n + ".png")
-        if os.path.exists(f):
+        if not os.path.exists(f):
+            continue
+        if n.endswith("-bandeau"):
+            Image.open(f).convert("RGB").save(os.path.join(OUT, "og", n + ".webp"), "WEBP", quality=82, method=6)
+        else:
             shutil.copy(f, os.path.join(OUT, "og", n + ".png"))
 
 

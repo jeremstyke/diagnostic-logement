@@ -10,7 +10,7 @@ Vouvoiement. Jamais de tiret long ni de demi-cadratin, nulle part.
    - 800 à 1 200 mots, phrases simples, utiles et concrètes ; un plan propre au sujet (pas toujours le même).
    - Liens internes avec `{BASE}` : outils (`{BASE}/`, `{BASE}/prix-dpe/`, `{BASE}/dpe-location/`, `{BASE}/validite-diagnostics/`), devis (`{BASE}/devis/`) et 1 ou 2 autres guides (`{BASE}/guides/<slug>/`).
    - Rappeler que les diagnostiqueurs du site sont certifiés et vérifiés quand c'est naturel, sans en faire trop.
-5. Générer : `pip install --break-system-packages playwright && python3 -m playwright install chromium` si besoin (pour l'image de partage), puis `python3 src/build.py`. Supprimer `src/og/_tmp.html` s'il existe. Si Playwright ne s'installe pas, publier quand même et le signaler.
+5. Générer : `pip install --break-system-packages playwright && python3 -m playwright install chromium` si besoin (image de partage et bandeau illustré, dessin choisi automatiquement selon le slug dans `src/illus.py`), puis `python3 src/build.py`. Supprimer `src/og/_tmp.html` s'il existe. Si Playwright ne s'installe pas, publier quand même et le signaler.
 6. Cocher le sujet (« - [x] AAAA-MM-JJ »), commit (avec les lignes d'attribution), push sur main.
 7. Attendre environ 60 secondes, puis vérifier que `https://jeremstyke.github.io/diagnostic-logement/guides/<slug>/` répond 200 (le shell n'a pas accès au web : passer par Supabase, `select (extensions.http_get('<url>')).status`, projet txvrlvcxfnylnrpdrxtt).
 8. Pas d'IndexNow tant que le site est sur github.io (il est en noindex, `INDEX = False` dans build.py). Quand le domaine sera branché, mettre à jour cette procédure.

@@ -4,11 +4,11 @@
 "dpe-location": "8c859233243f5dc8ac0e1bb17bae0172",
 "validite-diagnostics": "a4455bfbf766aa42b936e80260089840",
 "guides": "175c91239d580f34516b61c0e8071bfd",
-"guides-nouveau-dpe-2026": "fed89d156cc4257030504d18a329bb5f",
-"guides-loi-carrez": "6a045141c9c746b1ac7f010ed9db9f6b",
-"guides-audit-energetique-obligatoire": "e91c373253e6423359e2c67b4de1234d",
-"guides-diagnostic-amiante": "338c01f7f76d29c10534e070dd925e49",
-"guides-diagnostic-electrique": "bdc8f2efc73ca371672173e5e7cc9725",
+"guides-nouveau-dpe-2026": "4c2df4ce2250481b4a81acf4ef99638c",
+"guides-loi-carrez": "010000c6fa727ed813ddcb4ed3ec4ec6",
+"guides-audit-energetique-obligatoire": "7eec8634492ffb8273e5d377cbe1da93",
+"guides-diagnostic-amiante": "f48a30b467ddea9c4c37a0d3c076b3e0",
+"guides-diagnostic-electrique": "60da639ee0910546d6d4c4f80d34205a",
 "devis": "ce1354ea5a2272f56f86327a790b867d",
 "diagnostic-immobilier": "3868d9b69f3f8d34cae4e297708d9849",
 "diagnostic-immobilier-paris": "882bbbc427394ac74a34407108f4360e",
@@ -67,5 +67,10 @@
 "confidentialite": "f8491c5b62b6ff176aed3ecff6a4486e",
 "conditions-utilisation": "02916dbc16393ef856881dd2ec501aaf",
 "conditions-professionnels": "8194196c34ad8e5b99a69cd3558300b0",
-"charte-professionnels": "184c51e69c4b685710eaaea7eecbd2f8"
+"charte-professionnels": "184c51e69c4b685710eaaea7eecbd2f8",
+"guides-nouveau-dpe-2026-bandeau": "64247206daadaf778dd523bf4bfb4b29",
+"guides-loi-carrez-bandeau": "f9a0641ffe503cc12f36169be4de526c",
+"guides-audit-energetique-obligatoire-bandeau": "0ee2d15f0d995dafbef16649d9e1e1c6",
+"guides-diagnostic-amiante-bandeau": "c4a39d1988670e8a02978feaef91a3b6",
+"guides-diagnostic-electrique-bandeau": "16afad52238705597da1ac5309938c8c"
 }

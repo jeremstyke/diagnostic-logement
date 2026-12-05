@@ -205,3 +205,37 @@
     });
   });
 })();
+
+// Partage des guides
+(function () {
+  var url = location.href.split('#')[0].split('?')[0];
+  document.querySelectorAll('.partage').forEach(function (z) {
+    var titre = z.getAttribute('data-titre') || document.title;
+    var ok = z.querySelector('.pt-ok');
+    var u = encodeURIComponent(url), t = encodeURIComponent(titre);
+    var liens = {
+      wa: 'https://wa.me/?text=' + encodeURIComponent(titre + ' ' + url),
+      fb: 'https://www.facebook.com/sharer/sharer.php?u=' + u,
+      in: 'https://www.linkedin.com/sharing/share-offsite/?url=' + u,
+      x: 'https://twitter.com/intent/tweet?text=' + t + '&url=' + u,
+      mail: 'mailto:?subject=' + t + '&body=' + encodeURIComponent('Ce guide pourrait vous être utile : ' + url)
+    };
+    function compte(r) { try { navigator.sendBeacon && navigator.sendBeacon('https://txvrlvcxfnylnrpdrxtt.supabase.co/functions/v1/dl-demandes', JSON.stringify({ a: 'hit', n: 'partage-' + r, p: location.pathname })); } catch (e) {} }
+    function copier() {
+      var fin = function () { ok.textContent = 'Lien copié'; setTimeout(function () { ok.textContent = ''; }, 2500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(fin, function () { prompt('Copiez ce lien :', url); });
+      else prompt('Copiez ce lien :', url);
+    }
+    z.querySelectorAll('[data-r]').forEach(function (a) {
+      var r = a.getAttribute('data-r');
+      if (liens[r]) { a.href = liens[r]; if (r !== 'mail') { a.target = '_blank'; a.rel = 'noopener'; } }
+      a.addEventListener('click', function (ev) { compte(r); if (r === 'lien') { ev.preventDefault(); copier(); } });
+      if (r === 'lien') a.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); copier(); } });
+    });
+    var nat = z.querySelector('.pt-natif');
+    if (navigator.share) {
+      z.classList.add('a-natif');
+      nat.addEventListener('click', function () { compte('natif'); navigator.share({ title: titre, url: url }).catch(function () {}); });
+    } else nat.remove();
+  });
+})();
