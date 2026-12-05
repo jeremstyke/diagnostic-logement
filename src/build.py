@@ -46,8 +46,18 @@ def carte():
     return f'<div class="carte"><svg viewBox="-30 -10 {c["W"] + 110} {c["H"] + 20}" role="img" aria-label="Carte de France des villes"><path class="fr" d="{c["d"]}"/>{dots}</svg>{sel}</div>'
 
 
-def page(path, title, desc, body, crumbs=None, ld=None, js=""):
+OG = {}
+
+
+def og_nom(path):
+    return (path.strip("/").replace("/", "-") or "accueil")
+
+
+def page(path, title, desc, body, crumbs=None, ld=None, js="", og=None):
     url = SITE + path
+    nom = og_nom(path)
+    OG[nom] = og or (title.split(" : ")[0], "Diagnostic immobilier")
+    ogimg = f"{SITE}/og/{nom}.png"
     cr = ""
     if crumbs:
         cr = '<nav class="crumbs" aria-label="Fil d\'Ariane"><a href="' + BASE + '/">Accueil</a> › ' + " › ".join(f'<a href="{BASE}{u}">{e(t)}</a>' if u else f"<span>{e(t)}</span>" for t, u in crumbs) + "</nav>"
@@ -65,6 +75,8 @@ def page(path, title, desc, body, crumbs=None, ld=None, js=""):
 {"" if INDEX else '<meta name="robots" content="noindex">'}
 <meta property="og:type" content="website"><meta property="og:site_name" content="{NOM}"><meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}">
+<meta property="og:image" content="{ogimg}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{e(title)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{ogimg}">
 <meta name="theme-color" content="#0B6E5C">
 <link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{BASE}/assets/style.css?v=8">
@@ -180,7 +192,7 @@ def build():
 <h2>Diagnostic immobilier dans votre ville</h2>
 {villes_html}
 {SOURCES}'''
-    urls.append(page("/", "Diagnostic immobilier : diagnostics obligatoires et devis gratuits", "Vente ou location : connaissez vos diagnostics obligatoires en 1 minute (DPE, amiante, plomb, électricité, gaz) et recevez jusqu'à 3 devis gratuits de diagnostiqueurs certifiés.", body, ld=[org]))
+    urls.append(page("/", "Diagnostic immobilier : diagnostics obligatoires et devis gratuits", "Vente ou location : connaissez vos diagnostics obligatoires en 1 minute (DPE, amiante, plomb, électricité, gaz) et recevez jusqu'à 3 devis gratuits de diagnostiqueurs certifiés.", body, ld=[org], og=('Vos diagnostics immobiliers, au juste prix', 'Devis gratuits')))
 
     # Prix
     body = f'''<h1>Prix d'un DPE en 2026</h1>
@@ -199,7 +211,7 @@ def build():
 <ul><li><b>Faites tous les diagnostics en une seule visite</b> : un pack coûte moins cher que des diagnostics commandés séparément.</li><li><b>Comparez plusieurs devis</b> : les écarts de prix entre diagnostiqueurs d'une même ville sont fréquents.</li><li><b>Vérifiez ce qui est encore valable</b> : un diagnostic amiante sans amiante fait depuis 2013, ou un plomb sans plomb, n'est pas à refaire. <a href="{BASE}/validite-diagnostics/">Vérifier mes diagnostics</a></li><li><b>Faites l'état des risques vous-même</b> : il est gratuit sur georisques.gouv.fr.</li></ul>
 <p><a class="btn" href="{BASE}/devis/">Comparer 3 devis gratuits</a></p>
 </div>'''
-    urls.append(page("/prix-dpe/", "Prix d'un DPE en 2026 : combien coûte un diagnostic énergétique ?", "Combien coûte un DPE en 2026 ? Estimation selon la surface, prix moyens constatés (appartement, maison, audit énergétique) et conseils pour payer moins cher.", body, [("Prix d'un DPE", "")]))
+    urls.append(page("/prix-dpe/", "Prix d'un DPE en 2026 : combien coûte un diagnostic énergétique ?", "Combien coûte un DPE en 2026 ? Estimation selon la surface, prix moyens constatés (appartement, maison, audit énergétique) et conseils pour payer moins cher.", body, [("Prix d'un DPE", "")], og=('Combien coûte un DPE en 2026 ?', 'Outil gratuit')))
 
     # Location
     body = f'''<h1>Puis-je encore louer mon logement avec son DPE ?</h1>
@@ -220,7 +232,7 @@ def build():
 <p><a class="btn" href="{BASE}/devis/?op=location">Faire refaire mon DPE</a></p>
 <p class="src">Sources : loi Climat et résilience (article 6 de la loi du 6 juillet 1989), notaires.fr, service-public.gouv.fr.</p>
 </div>'''
-    urls.append(page("/dpe-location/", "DPE et location : calendrier d'interdiction G, F, E (2025, 2028, 2034)", "Votre logement classé G, F ou E peut-il encore être loué ? Les dates d'interdiction en métropole et en outre-mer, le gel des loyers et le nouveau calcul du DPE 2026.", body, [("DPE et location", "")]))
+    urls.append(page("/dpe-location/", "DPE et location : calendrier d'interdiction G, F, E (2025, 2028, 2034)", "Votre logement classé G, F ou E peut-il encore être loué ? Les dates d'interdiction en métropole et en outre-mer, le gel des loyers et le nouveau calcul du DPE 2026.", body, [("DPE et location", "")], og=('Puis-je encore louer mon logement avec son DPE ?', 'Outil gratuit')))
 
     # Validité
     opts = [("dpe", "DPE"), ("audit", "Audit énergétique"), ("elec", "Électricité"), ("gaz", "Gaz"), ("termites", "Termites"), ("erp", "État des risques (ERP)"), ("plombp", "Plomb (avec présence de plomb)"), ("amiantep", "Amiante (avec présence d'amiante)"), ("assai", "Assainissement non collectif")]
@@ -248,13 +260,13 @@ def build():
 <p><a class="btn" href="{BASE}/devis/">Refaire mes diagnostics</a></p>
 <p class="src">Sources : service-public.gouv.fr (fiches vente et location), economie.gouv.fr (audit énergétique).</p>
 </div>'''
-    urls.append(page("/validite-diagnostics/", "Durée de validité des diagnostics immobiliers : DPE, amiante, plomb, électricité", "Votre diagnostic est-il encore valable ? Calculez sa date de fin et consultez le tableau des durées de validité pour une vente ou une location.", body, [("Validité des diagnostics", "")]))
+    urls.append(page("/validite-diagnostics/", "Durée de validité des diagnostics immobiliers : DPE, amiante, plomb, électricité", "Votre diagnostic est-il encore valable ? Calculez sa date de fin et consultez le tableau des durées de validité pour une vente ou une location.", body, [("Validité des diagnostics", "")], og=('Mon diagnostic est-il encore valable ?', 'Outil gratuit')))
 
     # Guides
     MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
     df = lambda d: f"{int(d[8:10])} {MOIS[int(d[5:7]) - 1]} {d[:4]}"
     cartes = "".join(f'<a class="card" href="{BASE}/guides/{g["slug"]}/"><b>{e(g["h1"])}</b><span>{e(g["desc"][:120])}...</span></a>' for g in GUIDES)
-    urls.append(page("/guides/", "Guides du diagnostic immobilier : DPE, amiante, Carrez, audit", "Tous nos guides pour comprendre les diagnostics immobiliers : nouveau DPE 2026, loi Carrez, audit énergétique, amiante, électricité.", f'<h1>Guides du diagnostic immobilier</h1><p class="lead">Des explications claires, vérifiées sur les sources officielles, pour comprendre vos diagnostics avant de vendre ou de louer.</p><div class="cards">{cartes}</div>', [("Guides", "")]))
+    urls.append(page("/guides/", "Guides du diagnostic immobilier : DPE, amiante, Carrez, audit", "Tous nos guides pour comprendre les diagnostics immobiliers : nouveau DPE 2026, loi Carrez, audit énergétique, amiante, électricité.", f'<h1>Guides du diagnostic immobilier</h1><p class="lead">Des explications claires, vérifiées sur les sources officielles, pour comprendre vos diagnostics avant de vendre ou de louer.</p><div class="cards">{cartes}</div>', [("Guides", "")], og=('Les guides du diagnostic immobilier', 'Guides')))
     for g in GUIDES:
         url = f"{SITE}/guides/{g['slug']}/"
         faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(r)}</p></details>" for q, r in g["faq"])
@@ -271,15 +283,15 @@ def build():
 </article>'''
         ld = [{"@type": "Article", "headline": g["h1"], "description": g["desc"], "datePublished": g["date"], "dateModified": g["date"], "author": {"@type": "Organization", "name": NOM}, "publisher": {"@type": "Organization", "name": NOM}, "mainEntityOfPage": url},
               {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}} for q, r in g["faq"]]}]
-        urls.append(page(f"/guides/{g['slug']}/", g["titre"], g["desc"], body, [("Guides", "/guides/"), (g["h1"][:40] + ("..." if len(g["h1"]) > 40 else ""), "")], ld=ld))
+        urls.append(page(f"/guides/{g['slug']}/", g["titre"], g["desc"], body, [("Guides", "/guides/"), (g["h1"][:40] + ("..." if len(g["h1"]) > 40 else ""), "")], ld=ld, og=(g["h1"], "Guide")))
 
     # Devis
     body = f'<div class="narrow"><h1>Devis de diagnostic immobilier gratuits</h1><p class="lead">Décrivez votre logement : jusqu\'à 3 diagnostiqueurs certifiés de votre secteur vous envoient leur devis. Gratuit, sans engagement.</p>{form_devis()}</div>'
-    urls.append(page("/devis/", "Devis diagnostic immobilier gratuit : jusqu'à 3 diagnostiqueurs certifiés", "Recevez gratuitement jusqu'à 3 devis de diagnostiqueurs certifiés près de chez vous pour votre DPE et vos diagnostics de vente ou de location.", body, [("Devis gratuits", "")]))
+    urls.append(page("/devis/", "Devis diagnostic immobilier gratuit : jusqu'à 3 diagnostiqueurs certifiés", "Recevez gratuitement jusqu'à 3 devis de diagnostiqueurs certifiés près de chez vous pour votre DPE et vos diagnostics de vente ou de location.", body, [("Devis gratuits", "")], og=("Jusqu'à 3 devis de diagnostiqueurs vérifiés", 'Devis gratuits')))
 
     # Villes
     body = f'<h1>Diagnostic immobilier par ville</h1><p class="lead">Choisissez votre ville pour connaître les diagnostics à prévoir et recevoir des devis de diagnostiqueurs certifiés du secteur.</p>{villes_html}'
-    urls.append(page("/diagnostic-immobilier/", "Diagnostic immobilier par ville : devis de diagnostiqueurs certifiés", "Trouvez un diagnostiqueur immobilier certifié dans votre ville et recevez jusqu'à 3 devis gratuits.", body, [("Par ville", "")]))
+    urls.append(page("/diagnostic-immobilier/", "Diagnostic immobilier par ville : devis de diagnostiqueurs certifiés", "Trouvez un diagnostiqueur immobilier certifié dans votre ville et recevez jusqu'à 3 devis gratuits.", body, [("Par ville", "")], og=('Diagnostic immobilier dans votre ville', 'Devis gratuits')))
     for i, (v, dep) in enumerate(VILLES):
         voisines = [x for x, d in VILLES if d == dep and x != v] or [x for x, _ in VILLES[max(0, i - 2):i + 3] if x != v][:3]
         body = f'''<h1>Diagnostic immobilier à {e(v)}</h1>
@@ -293,7 +305,8 @@ def build():
 {PROBAND}
 {('<h2>Autres villes proches</h2><p>' + " · ".join(f'<a href="{BASE}/diagnostic-immobilier/{slug(x)}/">{e(x)}</a>' for x in voisines) + '</p>') if voisines else ''}
 </div>'''
-        urls.append(page(f"/diagnostic-immobilier/{slug(v)}/", f"Diagnostic immobilier à {v} : devis gratuits de diagnostiqueurs certifiés", f"DPE, amiante, plomb, électricité à {v} ({dep}) : diagnostics obligatoires, prix moyens et jusqu'à 3 devis gratuits de diagnostiqueurs certifiés.", body, [("Par ville", "/diagnostic-immobilier/"), (v, "")]))
+        OGV = (f"Diagnostic immobilier à {v}", "Devis gratuits")
+        urls.append(page(f"/diagnostic-immobilier/{slug(v)}/", f"Diagnostic immobilier à {v} : devis gratuits de diagnostiqueurs certifiés", f"DPE, amiante, plomb, électricité à {v} ({dep}) : diagnostics obligatoires, prix moyens et jusqu'à 3 devis gratuits de diagnostiqueurs certifiés.", body, [("Par ville", "/diagnostic-immobilier/"), (v, "")], og=OGV))
 
     # Diagnostiqueurs : page de recrutement
     exemple = '<div class="demande ex"><span class="ex-tag">Exemple de demande</span><b>Maison de 110 m² à Vienne (38200)</b><br><span class="note">Vente · construite entre 1949 et 1997 · sous 15 jours</span><br>Diagnostics : DPE, amiante, électricité, gaz, termites<br><span class="btn" style="margin-top:10px;pointer-events:none">Voir le contact (1 crédit)</span></div>'
@@ -318,7 +331,7 @@ def build():
 <details><summary>Où viennent les demandes ?</summary><p>De particuliers qui vendent ou louent un logement et qui demandent des devis sur notre site, après avoir utilisé nos outils gratuits (diagnostics obligatoires, prix du DPE, location selon le DPE).</p></details>
 <details><summary>Puis-je supprimer mon compte ?</summary><p>Oui, à tout moment, en un clic depuis votre espace. Vos données sont alors effacées.</p></details>
 <p style="margin-top:28px"><a class="btn" href="#pro">Créer mon compte gratuit</a></p>'''
-    page("/diagnostiqueurs/", "Diagnostiqueurs immobiliers : recevez des demandes de clients", "Diagnostiqueur immobilier certifié ? Recevez gratuitement les demandes de devis des particuliers de vos départements. Inscription gratuite, 3 contacts offerts, sans abonnement.", body, [("Diagnostiqueurs", "")], js="pro.js")
+    page("/diagnostiqueurs/", "Diagnostiqueurs immobiliers : recevez des demandes de clients", "Diagnostiqueur immobilier certifié ? Recevez gratuitement les demandes de devis des particuliers de vos départements. Inscription gratuite, 3 contacts offerts, sans abonnement.", body, [("Diagnostiqueurs", "")], js="pro.js", og=('Des clients près de chez vous, sans démarcher', 'Diagnostiqueurs'))
 
     page("/espace-pro/", "Espace diagnostiqueur", "Connectez-vous à votre espace diagnostiqueur pour voir les demandes de devis de votre secteur.", f'<div class="narrow"><h1>Espace diagnostiqueur</h1><div id="pro"><p class="note">Chargement...</p></div><noscript>Activez JavaScript pour vous connecter.</noscript></div>', [("Espace pro", "")], js="pro.js")
 
@@ -386,10 +399,70 @@ def build():
 <h2>7. Évolution</h2><p>Ces conditions peuvent évoluer. Les professionnels inscrits sont prévenus par e-mail de tout changement important, en particulier avant l'ouverture de la vente de crédits.</p>
 <h2>8. Droit applicable</h2><p>Les présentes conditions sont soumises au droit français.</p></div>""", [("Conditions des professionnels", "")])
 
+    # Images de partage (1200 x 630), dessinées une fois puis gardées en cache dans src/og/
+    images_partage()
+
     # Favicon, robots, sitemap
     open(os.path.join(OUT, "assets", "favicon.svg"), "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' + "".join(f'<rect x="3" y="{3 + 4 * k}" width="{12 + 3 * k}" height="3" rx="1.5" fill="{c}"/>' for k, c in enumerate(["#00824A", "#4BA84A", "#B6CF3E", "#F2E52B", "#F5B52A", "#EC7A23", "#D7261E"])) + "</svg>")
     open(os.path.join(OUT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>" for u in urls) + "</urlset>\n")
     print(len(urls), "pages indexables")
+
+
+OGHTML = """<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:B;font-weight:800;src:url(FONTS/bricolage-grotesque-latin-800-normal.woff2)}
+@font-face{font-family:A;font-weight:700;src:url(FONTS/atkinson-hyperlegible-latin-700-normal.woff2)}
+body{margin:0;width:1200px;height:630px;background:#F4F7F6;font-family:A,sans-serif;color:#14262B;overflow:hidden}
+.c{position:absolute;inset:36px;background:#fff;border-radius:34px;box-shadow:0 20px 60px rgba(20,38,43,.10);padding:58px 64px}
+.logo{display:flex;align-items:center;gap:16px;font:800 32px B,sans-serif}
+.logo i{display:flex;flex-direction:column;gap:4px}.logo i b{display:block;height:6px;border-radius:3px}
+.k{display:inline-block;margin-top:54px;background:#E4F2EE;color:#085446;font:700 26px A,sans-serif;padding:8px 18px;border-radius:999px}
+h1{font:800 KSIZEpx/1.08 B,sans-serif;margin:22px 0 0;max-width:640px;letter-spacing:-.01em}
+.s{position:absolute;right:64px;top:110px;display:grid;gap:10px;width:300px}
+.s span{display:flex;align-items:center;height:46px;padding-left:16px;color:#fff;font:800 26px B,sans-serif;border-radius:4px 24px 24px 4px}
+.f{position:absolute;left:64px;bottom:50px;font:700 24px A,sans-serif;color:#56686D}
+</style></head><body><div class="c"><div class="logo"><i>BARS</i>Diagnostic Logement</div><div class="k">KICKER</div><h1>TITLE</h1>
+<div class="s">SCALE</div><div class="f">Gratuit · Diagnostiqueurs certifiés et vérifiés</div></div></body></html>"""
+
+
+def images_partage():
+    import hashlib
+    cache = os.path.join(ROOT, "og")
+    os.makedirs(cache, exist_ok=True)
+    idx_p = os.path.join(cache, "index.json")
+    idx = json.load(open(idx_p)) if os.path.exists(idx_p) else {}
+    a_faire = {n: v for n, v in OG.items() if idx.get(n) != hashlib.md5(json.dumps(v).encode()).hexdigest() or not os.path.exists(os.path.join(cache, n + ".png"))}
+    if a_faire:
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            print("playwright absent : images de partage non regénérées")
+            a_faire = {}
+    if a_faire:
+        cols = ["#00824A", "#4BA84A", "#B6CF3E", "#F2E52B", "#F5B52A", "#EC7A23", "#D7261E"]
+        bars = "".join(f'<b style="width:{26 + 6 * k}px;background:{c}"></b>' for k, c in enumerate(cols))
+        scale = "".join(f'<span style="width:{40 + 10 * k}%;background:{c};{"color:#14262B" if k in (2, 3, 4) else ""}">{l}</span>' for k, (c, l) in enumerate(zip(cols, "ABCDEFG")))
+        fonts = os.path.join(ROOT, "assets", "fonts")
+        with sync_playwright() as p:
+            b = p.chromium.launch()
+            pg = b.new_page(viewport={"width": 1200, "height": 630})
+            for n, (titre, kicker) in a_faire.items():
+                size = 62 if len(titre) <= 40 else 50 if len(titre) <= 62 else 42
+                h = OGHTML.replace("FONTS", "../assets/fonts").replace("BARS", bars).replace("SCALE", scale).replace("KICKER", e(kicker)).replace("TITLE", e(titre)).replace("KSIZE", str(size))
+                tmp = os.path.join(cache, "_tmp.html")
+                open(tmp, "w", encoding="utf-8").write(h)
+                pg.goto("file://" + tmp)
+                pg.evaluate("document.fonts.ready")
+                pg.wait_for_timeout(150)
+                pg.screenshot(path=os.path.join(cache, n + ".png"))
+                idx[n] = hashlib.md5(json.dumps([titre, kicker]).encode()).hexdigest()
+            b.close()
+        json.dump(idx, open(idx_p, "w"), indent=0)
+        print(len(a_faire), "images de partage dessinées")
+    os.makedirs(os.path.join(OUT, "og"), exist_ok=True)
+    for n in OG:
+        f = os.path.join(cache, n + ".png")
+        if os.path.exists(f):
+            shutil.copy(f, os.path.join(OUT, "og", n + ".png"))
 
 
 if __name__ == "__main__":
