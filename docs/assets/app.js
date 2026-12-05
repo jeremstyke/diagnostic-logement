@@ -135,6 +135,43 @@
   }
   if (v) { v.addEventListener('change', valide); v.addEventListener('input', valide); }
 
+
+  // 6. Formulaire de devis en étapes
+  Array.prototype.forEach.call(document.querySelectorAll('form[data-etapes]'), function (f) {
+    var etapes = f.querySelectorAll('.etape'), n = 0, prog = f.querySelectorAll('.d-prog i'), num = f.querySelector('.d-num b');
+    f.classList.add('js-etapes');
+    var LIB = { vente: 'vendre', location: 'louer', autre: 'autre projet', appartement: 'appartement', maison: 'maison' };
+    function montrer(i) {
+      n = i;
+      Array.prototype.forEach.call(etapes, function (e, k) { e.hidden = k !== i; });
+      Array.prototype.forEach.call(prog, function (p, k) { p.className = k <= i ? 'ok' : ''; });
+      if (num) num.textContent = i + 1;
+      if (i === 2) {
+        var op = f.querySelector('[name=op]:checked'), ty = f.querySelector('[name=type]:checked'), v = f.querySelector('input[type=hidden][name=ville]').value, su = f.querySelector('[name=surface]').value;
+        f.querySelector('.d-recap').textContent = 'Votre demande : ' + (ty ? LIB[ty.value] || 'logement' : 'logement') + (su ? ' de ' + su + ' m²' : '') + (v ? ' à ' + v : '') + (op ? ', pour ' + (LIB[op.value] || op.value) : '') + '.';
+      }
+      var hd = document.querySelector('header.top'), h = hd ? hd.offsetHeight + 10 : 80, t = f.getBoundingClientRect().top; if (i > 0 && t < h) window.scrollBy({ top: t - h, behavior: 'smooth' });
+    }
+    function valide(i) {
+      var e = etapes[i], st = f.querySelector('.status'), msg = '';
+      if (i === 0) {
+        if (!f.querySelector('[name=op]:checked')) msg = 'Choisissez votre projet.';
+        else if (!f.querySelector('[name=type]:checked')) msg = 'Choisissez le type de logement.';
+        else if (!f.querySelector('input[type=hidden][name=insee]').value) msg = 'Choisissez la commune dans la liste.';
+      } else if (i === 1) {
+        if (!/^\d{1,5}$/.test(f.querySelector('[name=surface]').value.trim())) msg = 'Indiquez la surface en m².';
+        else if (!f.querySelector('[name=annee]').value) msg = 'Indiquez l’année de construction.';
+      }
+      var old = e.querySelector('.d-err'); if (old) old.remove();
+      if (msg) { e.querySelector('.d-nav').insertAdjacentHTML('beforebegin', '<p class="d-err" role="alert">' + msg + '</p>'); return false; }
+      return true;
+    }
+    Array.prototype.forEach.call(f.querySelectorAll('.d-suiv'), function (b) { b.onclick = function () { if (valide(n)) montrer(n + 1); }; });
+    Array.prototype.forEach.call(f.querySelectorAll('.d-prec'), function (b) { b.onclick = function () { montrer(n - 1); }; });
+    // passer seul à la question suivante quand on choisit une tuile
+    montrer(0);
+  });
+
   // 5. Formulaires (devis et inscription des diagnostiqueurs)
   Array.prototype.forEach.call(document.querySelectorAll('form[data-api]'), function (f) {
     var params = new URLSearchParams(location.search);

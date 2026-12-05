@@ -81,9 +81,9 @@ def page(path, title, desc, body, crumbs=None, ld=None, js="", og=None):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{ogimg}">
 <meta name="theme-color" content="#0B6E5C">
 <link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{BASE}/assets/style.css?v=8">
+<link rel="stylesheet" href="{BASE}/assets/style.css?v=9">
 <script>window.DL_BASE="{BASE}"</script>
-<script src="{BASE}/assets/app.js?v=3" defer></script>{f'<script src="{BASE}/assets/{js}?v=4" defer></script>' if js else ""}
+<script src="{BASE}/assets/app.js?v=4" defer></script>{f'<script src="{BASE}/assets/{js}?v=4" defer></script>' if js else ""}
 {ldj}
 </head>
 <body>
@@ -114,35 +114,58 @@ def chips(name, opts, req=False):
     return '<div class="chips">' + "".join(f'<label><input type="radio" name="{name}" value="{v}"{" required" if req and i == 0 else ""}><span>{t}</span></label>' for i, (v, t) in enumerate(opts)) + "</div>"
 
 
-def champ_commune(ville="", label="Commune du logement"):
+def champ_commune(ville="", label="Commune du logement"):  # noqa
     return f'''<div class="commune f"><span>{label}</span><div class="c-ligne"><input class="c-saisie" value="{e(ville)}" placeholder="Code postal ou nom de la ville" autocomplete="off" aria-label="{label}"><button type="button" class="c-loc">Me localiser</button></div><ul class="c-liste" hidden></ul>
 <input type="hidden" name="insee"><input type="hidden" name="cp"><input type="hidden" name="ville"></div>'''
 
 
+def tuiles(name, opts):
+    """Grandes cases à cocher avec pictogramme (choix unique)."""
+    out = ""
+    for v, t, ico in opts:
+        out += f'<label class="tuile"><input type="radio" name="{name}" value="{v}" required><span><svg viewBox="0 0 24 24" aria-hidden="true">{ICO[ico]}</svg>{t}</span></label>'
+    return f'<div class="tuiles">{out}</div>'
+
+
+ICO = {'vente': '<path d="M3 12l9-8 9 8M5 10v10h14V10" /><path d="M10 20v-6h4v6"/>', 'location': '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>', 'autre': '<path d="M4 20h16M6 16l8-8 4 4-8 8H6z"/><path d="M14 8l2-2 4 4-2 2"/>', 'appartement': '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>', 'maison': '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><rect x="10" y="14" width="4" height="6"/>', 'local': '<rect x="3" y="8" width="18" height="12" rx="1"/><path d="M3 8l2-4h14l2 4M9 20v-5h6v5"/>'}
+
+
+def pastilles(name, opts, multi=False):
+    typ = "checkbox" if multi else "radio"
+    return '<div class="chips">' + "".join(f'<label><input type="{typ}" name="{name}" value="{v}"><span>{t}</span></label>' for v, t in opts) + "</div>"
+
+
 def form_devis(ville=""):
-    return f'''<form class="panel" id="devis" data-api="devis" data-merci="Votre demande est envoyée." data-merci2="Des diagnostiqueurs certifiés de votre secteur vont vous contacter avec leur devis, en général sous 48 heures. Un e-mail de confirmation vient de vous être envoyé. Vous restez libre de choisir, sans engagement.">
-<h2>Recevez jusqu'à 3 devis gratuits</h2>
-<p class="verif">Chaque diagnostiqueur est vérifié : son numéro de certification est contrôlé dans l'annuaire officiel avant toute mise en relation.</p>
-<fieldset><legend>Pour</legend>{chips("op", [("vente", "Vendre"), ("location", "Louer"), ("autre", "Autre (travaux, achat, aides)")], True)}</fieldset>
-<fieldset><legend>Logement</legend>{chips("type", [("appartement", "Appartement"), ("maison", "Maison"), ("autre", "Local ou immeuble")], True)}</fieldset>
-{champ_commune(ville)}
-<div class="grid2">
-<label class="f">Surface (m²)<input name="surface" inputmode="numeric" maxlength="5" required></label>
-<label class="f">Année de construction<select name="annee" required><option value="">Choisir</option><option value="avant1949">Avant 1949</option><option value="1949-1997">De 1949 à juin 1997</option><option value="apres1997">Après juillet 1997</option><option value="nsp">Je ne sais pas</option></select></label>
-</div>
-<fieldset><legend>Diagnostics souhaités</legend><div class="chips">{"".join(f'<label><input type="checkbox" name="diags" value="{v}"><span>{t}</span></label>' for v, t in [("tous", "Tous ceux qui sont obligatoires"), ("dpe", "DPE"), ("audit", "Audit énergétique"), ("amiante", "Amiante"), ("plomb", "Plomb"), ("elec", "Électricité"), ("gaz", "Gaz"), ("termites", "Termites"), ("carrez", "Carrez ou Boutin")])}</div></fieldset>
-<label class="f">Délai<select name="delai"><option value="urgent">Le plus vite possible</option><option value="15j">Sous 15 jours</option><option value="1mois">Dans le mois</option><option value="info">Je me renseigne</option></select></label>
-<div class="grid2">
+    """Formulaire de devis en 3 étapes (projet, logement, coordonnées). Sans JavaScript, tout s'affiche d'un bloc."""
+    return f'''<form class="panel devis" id="devis" data-api="devis" data-etapes="3" data-merci="Votre demande est envoyée." data-merci2="Des diagnostiqueurs certifiés et vérifiés de votre secteur vont vous contacter avec leur devis, en général sous 48 heures. Un e-mail de confirmation vient de vous être envoyé. Vous restez libre de choisir, sans engagement.">
+<div class="d-tete"><h2>Recevez jusqu'à 3 devis gratuits</h2><p class="verif">Diagnostiqueurs certifiés et vérifiés dans l'annuaire officiel</p>
+<div class="d-prog" aria-hidden="true"><i></i><i></i><i></i></div><p class="d-num">Étape <b>1</b> sur 3</p></div>
+<fieldset class="etape" data-n="1"><legend class="d-leg">Votre projet</legend>
+<p class="d-q">Vous voulez</p>{tuiles("op", [("vente", "Vendre", "vente"), ("location", "Louer", "location"), ("autre", "Autre projet", "autre")])}
+<p class="d-q">Le logement est</p>{tuiles("type", [("appartement", "Un appartement", "appartement"), ("maison", "Une maison", "maison"), ("autre", "Un local, un immeuble", "local")])}
+{champ_commune(ville, "Où se trouve-t-il ?")}
+<div class="d-nav"><button type="button" class="btn full d-suiv">Continuer</button></div>
+</fieldset>
+<fieldset class="etape" data-n="2"><legend class="d-leg">Le logement</legend>
+<div class="grid2"><label class="f">Surface<span class="d-unite"><input name="surface" inputmode="numeric" maxlength="5" required placeholder="Exemple : 75"><b>m²</b></span></label>
+<label class="f">Année de construction<select name="annee" required><option value="">Choisir</option><option value="avant1949">Avant 1949</option><option value="1949-1997">De 1949 à juin 1997</option><option value="apres1997">Après juillet 1997</option><option value="nsp">Je ne sais pas</option></select></label></div>
+<p class="d-q">Diagnostics souhaités</p>{pastilles("diags", [("tous", "Tous les obligatoires"), ("dpe", "DPE"), ("audit", "Audit énergétique"), ("amiante", "Amiante"), ("plomb", "Plomb"), ("elec", "Électricité"), ("gaz", "Gaz"), ("termites", "Termites"), ("carrez", "Carrez ou Boutin")], True)}
+<p class="note">Vous ne savez pas ? Choisissez « Tous les obligatoires » : le diagnostiqueur vérifiera.</p>
+<p class="d-q">Pour quand ?</p>{pastilles("delai", [("urgent", "Au plus vite"), ("15j", "Sous 15 jours"), ("1mois", "Dans le mois"), ("info", "Je me renseigne")])}
+<div class="d-nav"><button type="button" class="btn ghost d-prec">Retour</button><button type="button" class="btn d-suiv">Continuer</button></div>
+</fieldset>
+<fieldset class="etape" data-n="3"><legend class="d-leg">Vos coordonnées</legend>
+<p class="d-recap" aria-live="polite"></p>
 <label class="f">Nom<input name="nom" required autocomplete="name"></label>
-<label class="f">Téléphone<input name="tel" type="tel" required autocomplete="tel"></label>
-</div>
-<label class="f">E-mail<input name="email" type="email" required autocomplete="email"></label>
-<label class="f">Précisions (facultatif)<textarea name="message" rows="3" maxlength="800"></textarea></label>
+<div class="grid2"><label class="f">Téléphone<input name="tel" type="tel" required autocomplete="tel"></label>
+<label class="f">E-mail<input name="email" type="email" required autocomplete="email"></label></div>
+<label class="f">Précisions (facultatif)<textarea name="message" rows="3" maxlength="800" placeholder="Accès, disponibilités, sous-sol..."></textarea></label>
 <input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
 <label class="consent"><input type="checkbox" name="accord" value="oui"> <span>J'accepte que ma demande et mes coordonnées soient transmises à 3 diagnostiqueurs certifiés au maximum, pour qu'ils me contactent avec leur devis. <a href="{BASE}/confidentialite/">En savoir plus</a></span></label>
-<button class="btn full" type="submit">Recevoir mes devis gratuits</button>
+<div class="d-nav"><button type="button" class="btn ghost d-prec">Retour</button><button class="btn" type="submit">Recevoir mes devis</button></div>
 <p class="status" role="status" aria-live="polite"></p>
-<p class="note">Gratuit et sans engagement. Vos coordonnées sont transmises uniquement à des diagnostiqueurs vérifiés, jamais vendues à d'autres entreprises ni utilisées pour de la publicité.</p>
+<p class="note">Gratuit et sans engagement. Vos coordonnées ne sont jamais vendues à d'autres entreprises ni utilisées pour de la publicité.</p>
+</fieldset>
 </form>'''
 
 
