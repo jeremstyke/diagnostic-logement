@@ -3,7 +3,7 @@
 # Outils gratuits (quels diagnostics, prix du DPE, location selon le DPE, validité), pages par ville,
 # demandes de devis et inscription des diagnostiqueurs (fonction Supabase dl-demandes).
 # Dépôt jeremstyke/diagnostic-logement : sources dans src/, site généré dans docs/ (GitHub Pages).
-# Publié pour l'instant sur jeremstyke.github.io/diagnostic-logement/ ; quand le domaine sera pris, passer BASE à "", SITE au domaine, INDEX à True et ajouter docs/CNAME.
+# Publié sur https://diagnostic-logement.fr (DL_DOMAINE=0 pour l ancienne adresse github.io).
 import html, json, os, re, shutil, sys, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from guides import GUIDES
@@ -13,13 +13,14 @@ from datetime import date
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "..", "docs")
 # Domaine acheté par Jeremy le 5 déc 2026. DOMAINE = True dès que le DNS de diagnostic-logement.fr répond (site, sitemap, indexation, CNAME).
-DOMAINE = os.environ.get("DL_DOMAINE", "0") == "1"
+DOMAINE = os.environ.get("DL_DOMAINE", "1") == "1"
 BASE = "" if DOMAINE else "/diagnostic-logement"
 SITE = "https://diagnostic-logement.fr" if DOMAINE else "https://jeremstyke.github.io" + BASE
 NOM = "Diagnostic Logement"
 TODAY = date.today().isoformat()
 # Tant que le site est sur jeremstyke.github.io, pas d'indexation (sinon doublon quand il passera sur son domaine).
 INDEX = DOMAINE
+INDEXNOW = "ec8826ab7b4097b0737ee4a1aa98da06"  # clé IndexNow (publique par nature)
 e = lambda s: html.escape(str(s), quote=True)
 SCALE = '<div class="scale" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span></div>'
 LOGO = '<i aria-hidden="true">' + "".join(f'<b style="background:var(--{c});width:{40 + 10 * k}%"></b>' for k, c in enumerate("ABCDEFG")) + "</i>"
@@ -488,6 +489,7 @@ def build():
     if DOMAINE:
         open(os.path.join(OUT, "CNAME"), "w").write("diagnostic-logement.fr\n")
         open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+        open(os.path.join(OUT, INDEXNOW + ".txt"), "w").write(INDEXNOW)
     open(os.path.join(OUT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>" for u in urls) + "</urlset>\n")
     print(len(urls), "pages indexables")
 
