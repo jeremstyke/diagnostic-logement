@@ -159,3 +159,8 @@ header.top .bar{gap:10px}
 .c-liste li:hover,.c-liste li:focus{background:#E4F2EE;outline:none}
 .c-vide{color:var(--muted);cursor:default!important}
 .dist{display:inline-block;background:#EAF0EE;border-radius:999px;padding:1px 9px;font-size:13.5px;color:var(--muted);font-weight:700}
+/* guides */
+.guide h2{margin-top:1.5em}
+.guide ul{padding-left:1.2em}
+.guide li{margin:6px 0}
+.maj{font-size:14px;color:var(--muted);margin:-4px 0 10px}

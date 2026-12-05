@@ -4,7 +4,9 @@
 # demandes de devis et inscription des diagnostiqueurs (fonction Supabase dl-demandes).
 # Dépôt jeremstyke/diagnostic-logement : sources dans src/, site généré dans docs/ (GitHub Pages).
 # Publié pour l'instant sur jeremstyke.github.io/diagnostic-logement/ ; quand le domaine sera pris, passer BASE à "", SITE au domaine, INDEX à True et ajouter docs/CNAME.
-import html, json, os, re, shutil, unicodedata
+import html, json, os, re, shutil, sys, unicodedata
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from guides import GUIDES
 from datetime import date
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -65,7 +67,7 @@ def page(path, title, desc, body, crumbs=None, ld=None, js=""):
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}">
 <meta name="theme-color" content="#0B6E5C">
 <link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{BASE}/assets/style.css?v=7">
+<link rel="stylesheet" href="{BASE}/assets/style.css?v=8">
 <script>window.DL_BASE="{BASE}"</script>
 <script src="{BASE}/assets/app.js?v=3" defer></script>{f'<script src="{BASE}/assets/{js}?v=4" defer></script>' if js else ""}
 {ldj}
@@ -75,13 +77,13 @@ def page(path, title, desc, body, crumbs=None, ld=None, js=""):
 <a class="logo" href="{BASE}/">{LOGO}<span>{NOM}</span></a>
 <a class="hd-pro" href="{BASE}/diagnostiqueurs/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Espace pro</a>
 <a class="btn hd-cta" href="{BASE}/devis/">Devis gratuits</a>
-</div><nav class="main" aria-label="Menu"><div class="wrap"><a href="{BASE}/">Quels diagnostics ?</a><a href="{BASE}/prix-dpe/">Prix du DPE</a><a href="{BASE}/dpe-location/">DPE et location</a><a href="{BASE}/validite-diagnostics/">Validité</a><a href="{BASE}/diagnostic-immobilier/">Par ville</a></div></nav></header>
+</div><nav class="main" aria-label="Menu"><div class="wrap"><a href="{BASE}/">Quels diagnostics ?</a><a href="{BASE}/prix-dpe/">Prix du DPE</a><a href="{BASE}/dpe-location/">DPE et location</a><a href="{BASE}/validite-diagnostics/">Validité</a><a href="{BASE}/guides/">Guides</a><a href="{BASE}/diagnostic-immobilier/">Par ville</a></div></nav></header>
 <main class="wrap">
 {cr}
 {body}
 </main>
 <footer><div class="wrap"><div class="cols">
-<div><b>Outils gratuits</b><a href="{BASE}/">Quels diagnostics pour mon logement ?</a><a href="{BASE}/prix-dpe/">Prix d'un DPE</a><a href="{BASE}/dpe-location/">Puis-je louer mon logement ?</a><a href="{BASE}/validite-diagnostics/">Validité des diagnostics</a></div>
+<div><b>Outils gratuits</b><a href="{BASE}/">Quels diagnostics pour mon logement ?</a><a href="{BASE}/prix-dpe/">Prix d'un DPE</a><a href="{BASE}/dpe-location/">Puis-je louer mon logement ?</a><a href="{BASE}/validite-diagnostics/">Validité des diagnostics</a><a href="{BASE}/guides/">Tous les guides</a></div>
 <div><b>Diagnostic par ville</b>{"".join(f'<a href="{BASE}/diagnostic-immobilier/{slug(v)}/">{e(v)}</a>' for v, _ in VILLES[:8])}<a href="{BASE}/diagnostic-immobilier/">Toutes les villes</a></div>
 <div><b>{NOM}</b><a href="{BASE}/devis/">Demander des devis</a><a href="{BASE}/diagnostiqueurs/">Vous êtes diagnostiqueur ?</a><a href="{BASE}/espace-pro/">Espace pro</a><a href="{BASE}/mentions-legales/">Mentions légales</a><a href="{BASE}/confidentialite/">Politique de confidentialité</a><a href="{BASE}/conditions-utilisation/">Conditions d'utilisation</a><a href="{BASE}/conditions-professionnels/">Conditions des professionnels</a></div>
 </div><p class="note" style="color:#9FB2AE;margin-top:20px">Site indépendant, sans lien avec l'administration. Les règles citées viennent de service-public.gouv.fr et des textes officiels ; la réglementation peut évoluer.</p></div></footer>
@@ -169,6 +171,9 @@ def build():
 <a class="card" href="{BASE}/validite-diagnostics/"><b>Mon diagnostic est-il encore valable ?</b><span>DPE, électricité, gaz, termites, plomb, amiante.</span></a>
 <a class="card" href="{BASE}/devis/"><b>Devis gratuits</b><span>Jusqu'à 3 diagnostiqueurs certifiés de votre secteur.</span></a>
 </div>
+<h2>Nos guides</h2>
+<div class="cards">{"".join(f'<a class="card" href="{BASE}/guides/{g["slug"]}/"><b>{e(g["h1"])}</b></a>' for g in GUIDES[:4])}</div>
+<p><a href="{BASE}/guides/">Tous les guides</a></p>
 <h2>Comment ça marche</h2>
 <ol class="steps"><li><b>Vous décrivez votre logement</b> en une minute : ville, surface, année, vente ou location.</li><li><b>Des diagnostiqueurs certifiés de votre secteur</b> reçoivent votre demande. Trois au maximum, pour ne pas être harcelé. Chaque professionnel est vérifié à la main dans l'annuaire officiel des diagnostiqueurs certifiés avant de pouvoir vous contacter.</li><li><b>Ils vous envoient leur devis</b>, en général sous 48 heures. Vous comparez et choisissez librement.</li></ol>
 {PROBAND}
@@ -244,6 +249,29 @@ def build():
 <p class="src">Sources : service-public.gouv.fr (fiches vente et location), economie.gouv.fr (audit énergétique).</p>
 </div>'''
     urls.append(page("/validite-diagnostics/", "Durée de validité des diagnostics immobiliers : DPE, amiante, plomb, électricité", "Votre diagnostic est-il encore valable ? Calculez sa date de fin et consultez le tableau des durées de validité pour une vente ou une location.", body, [("Validité des diagnostics", "")]))
+
+    # Guides
+    MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+    df = lambda d: f"{int(d[8:10])} {MOIS[int(d[5:7]) - 1]} {d[:4]}"
+    cartes = "".join(f'<a class="card" href="{BASE}/guides/{g["slug"]}/"><b>{e(g["h1"])}</b><span>{e(g["desc"][:120])}...</span></a>' for g in GUIDES)
+    urls.append(page("/guides/", "Guides du diagnostic immobilier : DPE, amiante, Carrez, audit", "Tous nos guides pour comprendre les diagnostics immobiliers : nouveau DPE 2026, loi Carrez, audit énergétique, amiante, électricité.", f'<h1>Guides du diagnostic immobilier</h1><p class="lead">Des explications claires, vérifiées sur les sources officielles, pour comprendre vos diagnostics avant de vendre ou de louer.</p><div class="cards">{cartes}</div>', [("Guides", "")]))
+    for g in GUIDES:
+        url = f"{SITE}/guides/{g['slug']}/"
+        faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(r)}</p></details>" for q, r in g["faq"])
+        autres = [x for x in GUIDES if x is not g][:3]
+        corps = g["corps"].replace("{BASE}", BASE)
+        body = f'''<article class="narrow guide"><h1>{e(g["h1"])}</h1>
+<p class="maj">Mis à jour le {df(g["date"])} · Vérifié sur les sources officielles</p>
+<p class="lead">{e(g["chapo"])}</p>
+{corps}
+<section class="pro-band" style="margin:30px 0"><div><b>Besoin de ce diagnostic ?</b><span>Recevez jusqu'à 3 devis de diagnostiqueurs certifiés et vérifiés près de chez vous. Gratuit, sans engagement.</span></div><a class="btn" href="{BASE}/devis/">Devis gratuits</a></section>
+<h2>Questions fréquentes</h2>{faq}
+<p class="src">Sources : {" ; ".join(e(x) for x in g["sources"])}.</p>
+<h2>À lire aussi</h2><div class="cards">{"".join(f'<a class="card" href="{BASE}/guides/{x["slug"]}/"><b>{e(x["h1"])}</b></a>' for x in autres)}</div>
+</article>'''
+        ld = [{"@type": "Article", "headline": g["h1"], "description": g["desc"], "datePublished": g["date"], "dateModified": g["date"], "author": {"@type": "Organization", "name": NOM}, "publisher": {"@type": "Organization", "name": NOM}, "mainEntityOfPage": url},
+              {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}} for q, r in g["faq"]]}]
+        urls.append(page(f"/guides/{g['slug']}/", g["titre"], g["desc"], body, [("Guides", "/guides/"), (g["h1"][:40] + ("..." if len(g["h1"]) > 40 else ""), "")], ld=ld))
 
     # Devis
     body = f'<div class="narrow"><h1>Devis de diagnostic immobilier gratuits</h1><p class="lead">Décrivez votre logement : jusqu\'à 3 diagnostiqueurs certifiés de votre secteur vous envoient leur devis. Gratuit, sans engagement.</p>{form_devis()}</div>'
