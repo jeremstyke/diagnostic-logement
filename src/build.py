@@ -104,7 +104,7 @@ def champ_commune(ville="", label="Commune du logement"):
 
 
 def form_devis(ville=""):
-    return f'''<form class="panel" id="devis" data-api="devis" data-merci="Votre demande est envoyée." data-merci2="Des diagnostiqueurs certifiés de votre secteur vont vous contacter avec leur devis, en général sous 48 heures. Vous restez libre de choisir, sans engagement.">
+    return f'''<form class="panel" id="devis" data-api="devis" data-merci="Votre demande est envoyée." data-merci2="Des diagnostiqueurs certifiés de votre secteur vont vous contacter avec leur devis, en général sous 48 heures. Un e-mail de confirmation vient de vous être envoyé. Vous restez libre de choisir, sans engagement.">
 <h2>Recevez jusqu'à 3 devis gratuits</h2>
 <p class="verif">Chaque diagnostiqueur est vérifié : son numéro de certification est contrôlé dans l'annuaire officiel avant toute mise en relation.</p>
 <fieldset><legend>Pour</legend>{chips("op", [("vente", "Vendre"), ("location", "Louer"), ("autre", "Autre (travaux, achat, aides)")], True)}</fieldset>
