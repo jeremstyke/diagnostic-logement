@@ -61,6 +61,22 @@ def partage(titre):
             + '<span class="pt-ok" role="status"></span></div>')
 
 
+def llms():
+    """Fichier pour les assistants IA (llms.txt) : ce que fait le site et ses pages utiles."""
+    l = [f"# {NOM}", "", "> Site français gratuit sur les diagnostics immobiliers (DPE, amiante, plomb, électricité, gaz, loi Carrez...). Outils pour savoir quels diagnostics sont obligatoires, leur prix et leur durée de validité, guides vérifiés sur les sources officielles, et demande de devis gratuite auprès de diagnostiqueurs certifiés dont chaque inscription est vérifiée à la main.", "",
+         "## Outils gratuits", f"- [Quels diagnostics pour mon logement ?]({SITE}/) : questionnaire en 7 questions pour une vente ou une location",
+         f"- [Prix d'un DPE]({SITE}/prix-dpe/) : estimation selon la surface et le type de logement",
+         f"- [Puis-je louer mon logement ?]({SITE}/dpe-location/) : interdictions de louer selon la classe DPE et le calendrier",
+         f"- [Validité des diagnostics]({SITE}/validite-diagnostics/) : durée de validité de chaque diagnostic",
+         f"- [Devis gratuits]({SITE}/devis/) : jusqu'à 3 devis de diagnostiqueurs certifiés et vérifiés près de chez soi", "", "## Guides"]
+    l += [f"- [{g['h1']}]({SITE}/guides/{g['slug']}/) : {g['desc']}" for g in GUIDES]
+    l += ["", "## Par ville", f"- [Diagnostic immobilier par ville]({SITE}/diagnostic-immobilier/) : {len(VILLES)} villes de France",
+          "", "## Professionnels", f"- [Espace diagnostiqueurs]({SITE}/diagnostiqueurs/) : inscription gratuite des diagnostiqueurs certifiés, vérification manuelle de la certification, charte de qualité",
+          f"- [Charte des professionnels]({SITE}/charte-professionnels/)", "", "## Informations",
+          f"- [Mentions légales]({SITE}/mentions-legales/)", f"- [Confidentialité]({SITE}/confidentialite/)", ""]
+    return "\n".join(l)
+
+
 def carte():
     """Carte de France cliquable (contour Natural Earth, projection simple) : un point par ville, avec un menu de secours."""
     c = json.load(open(os.path.join(ROOT, "carte.json")))
@@ -491,6 +507,7 @@ def build():
         open(os.path.join(OUT, "CNAME"), "w").write("diagnostic-logement.fr\n")
         open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
         open(os.path.join(OUT, INDEXNOW + ".txt"), "w").write(INDEXNOW)
+        open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8").write(llms())
     open(os.path.join(OUT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>" for u in urls) + "</urlset>\n")
     print(len(urls), "pages indexables")
 
