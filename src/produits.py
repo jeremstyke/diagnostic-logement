@@ -2,10 +2,11 @@
 import os
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(ROOT, "..", "docs", "produits")
+OUT = os.path.join(ROOT, "produits")
 ECH = ["#00824A", "#4BA84A", "#B6CF3E", "#F2E52B", "#F5B52A", "#EC7A23", "#D7261E"]
 PRODUITS = [("1-contact", "1", "contact", "12 € HT", "Un client près de chez vous"),
-            ("5-contacts", "5", "contacts", "49 € HT", "9,80 € HT le contact")]
+            ("5-contacts", "5", "contacts", "49 € HT", "9,80 € HT le contact"),
+            ("10-contacts", "10", "contacts", "89 € HT", "8,90 € HT le contact")]
 CSS = """@font-face{font-family:B;font-weight:800;src:url(../src/assets/fonts/bricolage-grotesque-latin-800-normal.woff2)}
 @font-face{font-family:A;font-weight:700;src:url(../src/assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2)}
 body{margin:0;width:WWpx;height:HHpx;overflow:hidden;background:#0B6B4F;color:#fff;font-family:A,sans-serif;position:relative}
@@ -33,7 +34,7 @@ with sync_playwright() as p:
     for slug, n, u, prix, sous in PRODUITS:
         for nom, html, w, h in ((f"{slug}-vignette", carre(n, u, prix, sous), 600, 600), (f"{slug}-couverture", couverture(n, u, prix, sous), 1280, 720)):
             pg.set_viewport_size({"width": w, "height": h})
-            tmp = os.path.join(OUT, "_t.html"); open(tmp, "w", encoding="utf-8").write("<!doctype html><meta charset=utf-8>" + html.replace("../src/", "../../src/"))
+            tmp = os.path.join(OUT, "_t.html"); open(tmp, "w", encoding="utf-8").write("<!doctype html><meta charset=utf-8>" + html.replace("../src/assets/", "../assets/"))
             pg.goto("file://" + tmp); pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(200)
             pg.screenshot(path=os.path.join(OUT, nom + ".png")); os.remove(tmp)
     b.close()

@@ -122,7 +122,7 @@ def page(path, title, desc, body, crumbs=None, ld=None, js="", og=None):
 <link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{BASE}/assets/style.css?v=13">
 <script>window.DL_BASE="{BASE}"</script>
-<script src="{BASE}/assets/app.js?v=5" defer></script>{f'<script src="{BASE}/assets/{js}?v=7" defer></script>' if js else ""}
+<script src="{BASE}/assets/app.js?v=5" defer></script>{f'<script src="{BASE}/assets/{js}?v=8" defer></script>' if js else ""}
 {ldj}
 </head>
 <body>
@@ -396,7 +396,7 @@ def build():
 <div class="card"><b>Seuls les certifiés</b><span>Chaque inscription est vérifiée à la main dans l'annuaire officiel. Les clients savent qu'ils parlent à un professionnel certifié.</span></div>
 </div>
 <h2>Questions fréquentes</h2>
-<details><summary>Combien ça coûte ?</summary><p>L'inscription est gratuite et vous recevez 3 crédits offerts, soit 3 contacts. Ensuite, chaque contact débloqué coûte 1 crédit, sans abonnement. Ensuite, un contact coûte 12 € HT à l'unité, ou 49 € HT les 5 (9,80 € le contact), sans abonnement ni engagement.</p></details>
+<details><summary>Combien ça coûte ?</summary><p>L'inscription est gratuite et vous recevez 3 crédits offerts, soit 3 contacts. Ensuite, chaque contact débloqué coûte 1 crédit, sans abonnement. Ensuite, un contact coûte 12 € HT à l'unité, 49 € HT les 5 (9,80 € le contact) ou 89 € HT les 10 (8,90 € le contact), sans abonnement ni engagement.</p></details>
 <details><summary>Pourquoi vérifier mon numéro de certification ?</summary><p>Seul un diagnostiqueur certifié peut réaliser des diagnostics immobiliers. Nous vérifions chaque numéro dans l'annuaire officiel du ministère du Logement avant d'activer le compte : c'est ce qui garantit la qualité du service pour les clients et pour vous.</p></details>
 <details><summary>Où viennent les demandes ?</summary><p>De particuliers qui vendent ou louent un logement et qui demandent des devis sur notre site, après avoir utilisé nos outils gratuits (diagnostics obligatoires, prix du DPE, location selon le DPE).</p></details>
 <details><summary>Puis-je supprimer mon compte ?</summary><p>Oui, à tout moment, en un clic depuis votre espace. Vos données sont alors effacées.</p></details>
@@ -492,7 +492,7 @@ def build():
 <p>Avant de créer son compte, le professionnel accepte la <a href="{BASE}/charte-professionnels/">charte des diagnostiqueurs</a> ; la date et la version acceptées sont enregistrées. Un manquement à la charte peut entraîner la suspension ou la suppression du compte.</p>
 <h2>2. Les demandes de devis</h2><p>Le professionnel voit les demandes de sa zone d'intervention, sans les coordonnées du client, et reçoit une alerte par e-mail à chaque nouvelle demande. Les coordonnées d'une demande ne sont communiquées qu'à 3 professionnels au maximum.</p>
 <h2>3. Crédits</h2><p>Débloquer les coordonnées d'un client coûte 1 crédit. 3 crédits sont offerts à l'inscription. Il n'y a pas d'abonnement. Les crédits offerts n'ont pas de valeur monétaire et ne sont ni remboursables ni transférables.</p>
-<h2>3 bis. Packs de crédits payants</h2><p>Les professionnels dont le compte est validé peuvent acheter des crédits depuis leur espace pro. <b>1 contact : 12 € HT</b> (1 crédit). <b>Pack 5 contacts : 49 € HT</b> (5 crédits). La TVA applicable est ajoutée au moment du paiement selon le pays de l'acheteur ; un professionnel qui indique un numéro de TVA intracommunautaire valide peut la récupérer depuis sa facture.</p>
+<h2>3 bis. Packs de crédits payants</h2><p>Les professionnels dont le compte est validé peuvent acheter des crédits depuis leur espace pro. <b>1 contact : 12 € HT</b> (1 crédit). <b>Pack 5 contacts : 49 € HT</b> (5 crédits). <b>Pack 10 contacts : 89 € HT</b> (10 crédits). La TVA applicable est ajoutée au moment du paiement selon le pays de l'acheteur ; un professionnel qui indique un numéro de TVA intracommunautaire valide peut la récupérer depuis sa facture.</p>
 <p>Le paiement est traité par Gumroad, qui agit comme revendeur (merchant of record) : il encaisse le paiement, émet le reçu et la facture téléchargeable depuis le reçu. Les crédits sont ajoutés automatiquement au compte en moins d'une minute après le paiement ; en cas de retard, écrivez à <a href="mailto:{CONTACT}">{CONTACT}</a>.</p>
 <p>Les crédits achetés n'expirent pas tant que le compte existe. Un achat dont aucun crédit n'a été utilisé est remboursé sur simple demande dans les 14 jours suivant l'achat. Un crédit utilisé n'est pas remboursable, sauf contact non valable (article 4). Si le compte est supprimé, les crédits restants sont perdus : demandez d'abord le remboursement d'un pack non entamé.</p>
 <h2>4. Contact non valable</h2><p>Si le numéro et l'e-mail d'un client débloqué sont tous deux faux, le professionnel peut le signaler à <a href="mailto:{CONTACT}">{CONTACT}</a> dans les 7 jours : le crédit est recrédité après vérification.</p>
@@ -511,6 +511,9 @@ def build():
         open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
         open(os.path.join(OUT, INDEXNOW + ".txt"), "w").write(INDEXNOW)
         open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8").write(llms())
+    # Images des produits Gumroad (src/produits.py) : publiées pour servir de couvertures.
+    if os.path.isdir(os.path.join(ROOT, "produits")):
+        shutil.copytree(os.path.join(ROOT, "produits"), os.path.join(OUT, "produits"), dirs_exist_ok=True)
     open(os.path.join(OUT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>" for u in urls) + "</urlset>\n")
     print(len(urls), "pages indexables")
 
