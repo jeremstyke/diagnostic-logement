@@ -4,7 +4,7 @@ Rythme : 1 guide par jour, du lundi au vendredi (règle de Jeremy, 5 déc 2026).
 Vouvoiement. Jamais de tiret long ni de demi-cadratin, nulle part.
 
 1. Vérifier dans `git log` qu'aucun guide n'a déjà été publié aujourd'hui (une page par jour au maximum).
-2. Prendre le premier « - [ ] » de `src/guides-sujets.md`. Liste vide : ne rien publier et le dire.
+2. Prendre le premier « - [ ] » de `src/guides-sujets.md`, en alternant (depuis le 6 déc 2026) : si le dernier guide publié était pour les particuliers, prendre le premier sujet de la section « Pages pour les diagnostiqueurs » (et ajouter `"public": "pro"`), sinon le premier sujet pour les particuliers. Liste vide : ne rien publier et le dire.
 3. Vérifier les règles du sujet LE JOUR MÊME sur des sources officielles (service-public.gouv.fr, legifrance.gouv.fr, economie.gouv.fr, ecologie.gouv.fr, ADEME, georisques.gouv.fr). Ne jamais inventer un chiffre, une date ou une règle. En cas de doute, ne pas l'écrire.
 4. Ajouter un guide à la FIN de la liste `GUIDES` de `src/guides.py`, avec les mêmes champs que les autres : slug, date (AAAA-MM-JJ du jour), titre (balise title, 50 à 65 caractères), h1, desc (140 à 160 caractères), chapo, corps (HTML : h2, p, ul), faq (3 questions et réponses courtes), sources (textes, sans lien).
    - 800 à 1 200 mots, phrases simples, utiles et concrètes ; un plan propre au sujet (pas toujours le même).

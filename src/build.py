@@ -349,10 +349,12 @@ def build():
     df = lambda d: f"{int(d[8:10])} {MOIS[int(d[5:7]) - 1]} {d[:4]}"
     cartes = "".join(f'<a class="card card-img" href="{BASE}/guides/{g["slug"]}/"><img src="{BASE}/og/guides-{g["slug"]}-bandeau.webp" width="1200" height="480" alt="" loading="lazy"><b>{e(g["h1"])}</b><span>{e(g["desc"][:120])}...</span></a>' for g in reversed(GUIDES))
     urls.append(page("/guides/", "Guides du diagnostic immobilier : DPE, amiante, Carrez, audit", "Tous nos guides pour comprendre les diagnostics immobiliers : nouveau DPE 2026, loi Carrez, audit énergétique, amiante, électricité.", f'<h1>Guides du diagnostic immobilier</h1><p class="lead">Des explications claires, vérifiées sur les sources officielles, pour comprendre vos diagnostics avant de vendre ou de louer.</p><div class="cards">{cartes}</div>', [("Guides", "")], og=('Les guides du diagnostic immobilier', 'Guides')))
+    BANDE_CLIENT = '''<section class="pro-band" style="margin:30px 0"><div><b>Besoin de ce diagnostic ?</b><span>Recevez jusqu'à 3 devis de diagnostiqueurs certifiés et vérifiés près de chez vous. Gratuit, sans engagement.</span></div><a class="btn" href="{B}/devis/">Devis gratuits</a></section>'''.replace("{B}", BASE)
+    BANDE_PRO = f'''<section class="pro-band" style="margin:30px 0"><div><b>Vous êtes diagnostiqueur certifié ?</b><span>Recevez les demandes de devis des particuliers de votre secteur. Inscription gratuite, 3 contacts offerts, sans abonnement.</span></div><a class="btn" href="{BASE}/diagnostiqueurs/">Créer mon compte gratuit</a></section>'''
     for g in GUIDES:
         url = f"{SITE}/guides/{g['slug']}/"
         faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(r)}</p></details>" for q, r in g["faq"])
-        autres = [x for x in GUIDES if x is not g][:3]
+        autres = [x for x in GUIDES if x is not g and x.get("public", "") == g.get("public", "")][:3] or [x for x in GUIDES if x is not g][:3]
         corps = g["corps"].replace("{BASE}", BASE)
         t = illus.theme(g["slug"])
         OG[f"guides-{g['slug']}-bandeau"] = (g["h1"], "bandeau", t)
@@ -362,7 +364,7 @@ def build():
 {partage(g["h1"])}
 <p class="lead">{e(g["chapo"])}</p>
 {corps}
-<section class="pro-band" style="margin:30px 0"><div><b>Besoin de ce diagnostic ?</b><span>Recevez jusqu'à 3 devis de diagnostiqueurs certifiés et vérifiés près de chez vous. Gratuit, sans engagement.</span></div><a class="btn" href="{BASE}/devis/">Devis gratuits</a></section>
+{BANDE_PRO if g.get("public") == "pro" else BANDE_CLIENT}
 <h2>Questions fréquentes</h2>{faq}
 <div class="partage-fin"><b>Ce guide vous a aidé ? Partagez-le</b>{partage(g["h1"])}</div>
 <p class="src">Sources : {" ; ".join(e(x) for x in g["sources"])}.</p>
