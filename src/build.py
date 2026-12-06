@@ -20,6 +20,7 @@ NOM = "Diagnostic Logement"
 TODAY = date.today().isoformat()
 # Tant que le site est sur jeremstyke.github.io, pas d'indexation (sinon doublon quand il passera sur son domaine).
 INDEX = DOMAINE
+NOINDEX = {"/espace-pro/", "/annuler-ma-demande/"}  # pages privées : jamais indexées
 INDEXNOW = "ec8826ab7b4097b0737ee4a1aa98da06"  # clé IndexNow (publique par nature)
 e = lambda s: html.escape(str(s), quote=True)
 SCALE = '<div class="scale" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span></div>'
@@ -113,7 +114,7 @@ def page(path, title, desc, body, crumbs=None, ld=None, js="", og=None):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
-{"" if INDEX else '<meta name="robots" content="noindex">'}
+{"" if INDEX and path not in NOINDEX else '<meta name="robots" content="noindex">'}
 <meta property="og:type" content="website"><meta property="og:site_name" content="{NOM}"><meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}">
 <meta property="og:image" content="{ogimg}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{e(title)}">
@@ -122,7 +123,7 @@ def page(path, title, desc, body, crumbs=None, ld=None, js="", og=None):
 <link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{BASE}/assets/style.css?v=15">
 <script>window.DL_BASE="{BASE}"</script>
-<script src="{BASE}/assets/app.js?v=5" defer></script>{f'<script src="{BASE}/assets/{js}?v=11" defer></script>' if js else ""}
+<script src="{BASE}/assets/app.js?v=5" defer></script>{f'<script src="{BASE}/assets/{js}?v=12" defer></script>' if js else ""}
 {ldj}
 </head>
 <body>
@@ -403,6 +404,7 @@ def build():
 <p style="margin-top:28px"><a class="btn" href="#pro">Créer mon compte gratuit</a></p>'''
     page("/diagnostiqueurs/", "Diagnostiqueurs immobiliers : recevez des demandes de clients", "Diagnostiqueur immobilier certifié ? Recevez gratuitement les demandes de devis des particuliers de vos départements. Inscription gratuite, 3 contacts offerts, sans abonnement.", body, [("Diagnostiqueurs", "")], js="pro.js", og=('Des clients près de chez vous, sans démarcher', 'Diagnostiqueurs'))
 
+    page("/annuler-ma-demande/", "Annuler ma demande de devis", "Annuler une demande de devis de diagnostic immobilier.", f'<div class="narrow"><h1>Annuler ma demande de devis</h1><div id="annul"><p class="note">Chargement...</p></div><noscript>Activez JavaScript, ou répondez simplement à l\'e-mail de confirmation pour annuler.</noscript></div>', [("Annuler ma demande", "")], js="annuler.js")
     page("/espace-pro/", "Espace diagnostiqueur", "Connectez-vous à votre espace diagnostiqueur pour voir les demandes de devis de votre secteur.", f'<div class="narrow"><h1>Espace diagnostiqueur</h1><div id="pro"><p class="note">Chargement...</p></div><noscript>Activez JavaScript pour vous connecter.</noscript></div>', [("Espace pro", "")], js="pro.js")
 
     # Légal (5 déc 2026, Jeremy : « il faut absolument politique de confidentialité, mentions légales et tout ça »)
