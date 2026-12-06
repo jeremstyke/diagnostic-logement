@@ -5,6 +5,7 @@
 ## Outils gratuits
 - [Quels diagnostics pour mon logement ?](https://diagnostic-logement.fr/) : questionnaire en 7 questions pour une vente ou une location
 - [Prix d'un DPE](https://diagnostic-logement.fr/prix-dpe/) : estimation selon la surface et le type de logement
+- [Trouver le DPE d'une adresse](https://diagnostic-logement.fr/dpe-adresse/) : DPE enregistrés à une adresse (base officielle de l'ADEME), classe, date et validité
 - [Puis-je louer mon logement ?](https://diagnostic-logement.fr/dpe-location/) : interdictions de louer selon la classe DPE et le calendrier
 - [Validité des diagnostics](https://diagnostic-logement.fr/validite-diagnostics/) : durée de validité de chaque diagnostic
 - [Devis gratuits](https://diagnostic-logement.fr/devis/) : jusqu'à 3 devis de diagnostiqueurs certifiés et vérifiés près de chez soi

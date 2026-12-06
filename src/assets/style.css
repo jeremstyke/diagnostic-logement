@@ -235,3 +235,15 @@ form:not(.js-etapes) .d-nav .d-suiv,form:not(.js-etapes) .d-nav .d-prec{display:
 .s-archives{margin:8px 0 18px}
 .s-archives summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--muted)}
 .s-archives .demande{opacity:.85}
+/* Outil DPE par adresse */
+#dpeadr .c-liste li.on{background:var(--line)}
+.dpe-carte{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 12px}
+.dpe-etq{display:grid;grid-template-columns:auto;justify-items:center;gap:2px;min-width:58px}
+.etq{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:12px;font:800 28px/1 var(--display,inherit);color:#fff;background:#8A979A}
+.etq-A{background:var(--A)}.etq-B{background:var(--B)}.etq-C{background:var(--C);color:#14262B}.etq-D{background:var(--D);color:#14262B}.etq-E{background:var(--E);color:#14262B}.etq-F{background:var(--F)}.etq-G{background:var(--G)}
+.dpe-etq .note{font-size:12px;margin-bottom:6px}
+.dpe-info{line-height:1.55}
+.v-ok{color:#0B6B4F}.v-bientot{color:#B4531B}.v-ko{color:#B3261E}
+.dpe-alerte{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:8px;background:#FDECEA;color:#8A1C14;font-weight:700;font-size:15px}
+.cta-dpe{margin-top:18px;border-left:6px solid var(--brand)}
+#dpeadr .c-liste{position:static;margin-top:6px}

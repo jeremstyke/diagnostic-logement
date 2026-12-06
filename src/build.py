@@ -67,6 +67,7 @@ def llms():
     l = [f"# {NOM}", "", "> Site français gratuit sur les diagnostics immobiliers (DPE, amiante, plomb, électricité, gaz, loi Carrez...). Outils pour savoir quels diagnostics sont obligatoires, leur prix et leur durée de validité, guides vérifiés sur les sources officielles, et demande de devis gratuite auprès de diagnostiqueurs certifiés dont chaque inscription est vérifiée à la main.", "",
          "## Outils gratuits", f"- [Quels diagnostics pour mon logement ?]({SITE}/) : questionnaire en 7 questions pour une vente ou une location",
          f"- [Prix d'un DPE]({SITE}/prix-dpe/) : estimation selon la surface et le type de logement",
+         f"- [Trouver le DPE d'une adresse]({SITE}/dpe-adresse/) : DPE enregistrés à une adresse (base officielle de l'ADEME), classe, date et validité",
          f"- [Puis-je louer mon logement ?]({SITE}/dpe-location/) : interdictions de louer selon la classe DPE et le calendrier",
          f"- [Validité des diagnostics]({SITE}/validite-diagnostics/) : durée de validité de chaque diagnostic",
          f"- [Devis gratuits]({SITE}/devis/) : jusqu'à 3 devis de diagnostiqueurs certifiés et vérifiés près de chez soi", "", "## Guides"]
@@ -121,7 +122,7 @@ def page(path, title, desc, body, crumbs=None, ld=None, js="", og=None):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{ogimg}">
 <meta name="theme-color" content="#0B6E5C">
 <link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{BASE}/assets/style.css?v=15">
+<link rel="stylesheet" href="{BASE}/assets/style.css?v=16">
 <script>window.DL_BASE="{BASE}"</script>
 <script src="{BASE}/assets/app.js?v=5" defer></script>{f'<script src="{BASE}/assets/{js}?v=12" defer></script>' if js else ""}
 {ldj}
@@ -131,13 +132,13 @@ def page(path, title, desc, body, crumbs=None, ld=None, js="", og=None):
 <a class="logo" href="{BASE}/">{LOGO}<span>{NOM}</span></a>
 <a class="hd-pro" href="{BASE}/diagnostiqueurs/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Espace pro</a>
 <a class="btn hd-cta" href="{BASE}/devis/">Devis gratuits</a>
-</div><nav class="main" aria-label="Menu"><div class="wrap"><a href="{BASE}/">Quels diagnostics ?</a><a href="{BASE}/prix-dpe/">Prix du DPE</a><a href="{BASE}/dpe-location/">DPE et location</a><a href="{BASE}/validite-diagnostics/">Validité</a><a href="{BASE}/guides/">Guides</a><a href="{BASE}/diagnostic-immobilier/">Par ville</a></div></nav></header>
+</div><nav class="main" aria-label="Menu"><div class="wrap"><a href="{BASE}/">Quels diagnostics ?</a><a href="{BASE}/prix-dpe/">Prix du DPE</a><a href="{BASE}/dpe-adresse/">DPE d'une adresse</a><a href="{BASE}/dpe-location/">DPE et location</a><a href="{BASE}/validite-diagnostics/">Validité</a><a href="{BASE}/guides/">Guides</a><a href="{BASE}/diagnostic-immobilier/">Par ville</a></div></nav></header>
 <main class="wrap">
 {cr}
 {body}
 </main>
 <footer><div class="wrap"><div class="cols">
-<div><b>Outils gratuits</b><a href="{BASE}/">Quels diagnostics pour mon logement ?</a><a href="{BASE}/prix-dpe/">Prix d'un DPE</a><a href="{BASE}/dpe-location/">Puis-je louer mon logement ?</a><a href="{BASE}/validite-diagnostics/">Validité des diagnostics</a><a href="{BASE}/guides/">Tous les guides</a></div>
+<div><b>Outils gratuits</b><a href="{BASE}/">Quels diagnostics pour mon logement ?</a><a href="{BASE}/prix-dpe/">Prix d'un DPE</a><a href="{BASE}/dpe-adresse/">Trouver le DPE d'une adresse</a><a href="{BASE}/dpe-location/">Puis-je louer mon logement ?</a><a href="{BASE}/validite-diagnostics/">Validité des diagnostics</a><a href="{BASE}/guides/">Tous les guides</a></div>
 <div><b>Diagnostic par ville</b>{"".join(f'<a href="{BASE}/diagnostic-immobilier/{slug(v)}/">{e(v)}</a>' for v, _ in VILLES[:8])}<a href="{BASE}/diagnostic-immobilier/">Toutes les villes</a></div>
 <div><b>{NOM}</b><a href="{BASE}/devis/">Demander des devis</a><a href="{BASE}/diagnostiqueurs/">Vous êtes diagnostiqueur ?</a><a href="{BASE}/espace-pro/">Espace pro</a><a href="{BASE}/mentions-legales/">Mentions légales</a><a href="{BASE}/confidentialite/">Politique de confidentialité</a><a href="{BASE}/conditions-utilisation/">Conditions d'utilisation</a><a href="{BASE}/conditions-professionnels/">Conditions des professionnels</a><a href="{BASE}/charte-professionnels/">Charte des diagnostiqueurs</a></div>
 </div><p class="note" style="color:#9FB2AE;margin-top:20px">Site indépendant, sans lien avec l'administration. Les règles citées viennent de service-public.gouv.fr et des textes officiels ; la réglementation peut évoluer.</p></div></footer>
@@ -325,6 +326,22 @@ def build():
 <p><a class="btn" href="{BASE}/devis/">Refaire mes diagnostics</a></p>
 <p class="src">Sources : service-public.gouv.fr (fiches vente et location), economie.gouv.fr (audit énergétique).</p>
 </div>'''
+    # Outil DPE par adresse (6 déc 2026) : base Adresse nationale (api-adresse.data.gouv.fr) + base DPE de l'ADEME (open data, licence Etalab),
+    # interrogées directement depuis le navigateur (CORS ouvert), aucune donnée stockée chez nous.
+    faq_adr = [("Où trouver le DPE d'un logement ?", "Tous les DPE réalisés depuis juillet 2021 sont enregistrés par l'ADEME et publiés en données ouvertes. Cet outil les recherche à partir de l'adresse. Le propriétaire doit aussi remettre le DPE complet lors d'une vente ou d'une location."),
+               ("Pourquoi je ne trouve pas de DPE à mon adresse ?", "Soit aucun DPE n'a été fait depuis juillet 2021, soit l'adresse a été mal saisie par le diagnostiqueur. Les DPE plus anciens ne sont plus valables depuis le 1er janvier 2025 : il faut en refaire un pour vendre ou louer."),
+               ("Un DPE trouvé ici est-il encore valable ?", "Un DPE réalisé depuis juillet 2021 est valable 10 ans. La date de fin de validité est indiquée pour chaque DPE trouvé."),
+               ("Dans un immeuble, comment savoir quel DPE est le mien ?", "Un immeuble peut avoir un DPE par appartement. Repérez le vôtre grâce à la surface, à l'étage et au complément d'adresse indiqués pour chaque DPE.")]
+    body = f'''<div class="narrow"><h1>Trouver le DPE d'un logement par son adresse</h1>
+<p class="lead">Tapez une adresse : vous voyez gratuitement les DPE enregistrés à cette adresse, leur classe énergie, leur date et s'ils sont encore valables.</p>
+<div class="panel" id="dpeadr"><label class="f" for="adr-q">Adresse du logement</label><div class="c-ligne"><input id="adr-q" class="c-saisie" placeholder="Exemple : 12 rue de la République, Lyon" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="adr-l" aria-autocomplete="list"><button type="button" class="c-loc" id="adr-loc">Me localiser</button></div>
+<ul class="c-liste" id="adr-l" role="listbox" hidden></ul><p class="note">Source : base des DPE de l'ADEME (données publiques, DPE réalisés depuis juillet 2021) et Base Adresse Nationale.</p></div>
+<div id="adr-res" aria-live="polite"></div>
+<h2>Questions fréquentes</h2>{"".join(f'<details class="faq"><summary>{e(q)}</summary><p>{e(r)}</p></details>' for q, r in faq_adr)}
+<p class="src">Sources : <a href="https://observatoire-dpe-audit.ademe.fr/" rel="noopener">observatoire DPE de l'ADEME</a>, <a href="https://www.data.gouv.fr/dataservices/api-dpe-logements" rel="noopener">API DPE logements (data.gouv.fr)</a>, <a href="https://adresse.data.gouv.fr/" rel="noopener">Base Adresse Nationale</a>.</p></div>'''
+    ld = [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}} for q, r in faq_adr]}]
+    urls.append(page("/dpe-adresse/", "DPE par adresse : retrouver gratuitement le DPE d'un logement", "Retrouvez gratuitement le DPE d'un logement à partir de son adresse : classe énergie, date, validité et consommation, d'après la base officielle de l'ADEME.", body, [("DPE d'une adresse", "")], ld=ld, js="dpe-adresse.js", og=("Retrouvez le DPE d'un logement par son adresse", "Outil gratuit")))
+
     urls.append(page("/validite-diagnostics/", "Durée de validité des diagnostics immobiliers : DPE, amiante, plomb, électricité", "Votre diagnostic est-il encore valable ? Calculez sa date de fin et consultez le tableau des durées de validité pour une vente ou une location.", body, [("Validité des diagnostics", "")], og=('Mon diagnostic est-il encore valable ?', 'Outil gratuit')))
 
     # Guides
