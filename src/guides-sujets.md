@@ -4,6 +4,8 @@ Un guide par jour du lundi au vendredi : prendre le premier « - [ ] », puis le
 Classement mis à jour le 5 déc 2026 d'après les volumes Google France (Keyword Planner) et les suggestions de recherche Google (questions réellement tapées).
 Chaque guide répond d'abord à la question en 2 ou 3 phrases (pour Google et les assistants IA), puis détaille. La FAQ reprend les questions listées entre crochets, mot pour mot quand c'est naturel.
 
+**Lundi 7 décembre 2026 : pas de guide.** La page du jour est l'outil « DPE par adresse » (branche dpe-adresse, publiée le matin). Reprendre la file mardi 8 décembre.
+
 ## Priorité 0 : recherches d'achat (ces visiteurs veulent un devis, à publier en premier)
 - [ ] Prix des diagnostics immobiliers en 2026 : tarif du pack vente et location (maison, appartement), prix de chaque diagnostic, comment payer moins (« prix diagnostic immobilier » 1 600/mois, « tarif diagnostic immobilier » 1 300/mois) [combien coûte un diagnostic immobilier ; quel prix diagnostic immobilier ; diagnostic immobilier pas cher] ; lien vers /prix-dpe/ et /devis/
 - [ ] Prix du DPE pour une maison ancienne ou un appartement : ce qui fait varier le tarif (« prix dpe maison » 720/mois, « prix dpe maison ancienne » 590/mois, « combien coûte un dpe » 1 300/mois) ; renvoyer vers l'outil /prix-dpe/
