@@ -140,7 +140,7 @@ def page(path, title, desc, body, crumbs=None, ld=None, js="", og=None):
 <footer><div class="wrap"><div class="cols">
 <div><b>Outils gratuits</b><a href="{BASE}/">Quels diagnostics pour mon logement ?</a><a href="{BASE}/prix-dpe/">Prix d'un DPE</a><a href="{BASE}/dpe-adresse/">Trouver le DPE d'une adresse</a><a href="{BASE}/dpe-location/">Puis-je louer mon logement ?</a><a href="{BASE}/validite-diagnostics/">Validité des diagnostics</a><a href="{BASE}/guides/">Tous les guides</a></div>
 <div><b>Diagnostic par ville</b>{"".join(f'<a href="{BASE}/diagnostic-immobilier/{slug(v)}/">{e(v)}</a>' for v, _ in VILLES[:8])}<a href="{BASE}/diagnostic-immobilier/">Toutes les villes</a></div>
-<div><b>{NOM}</b><a href="{BASE}/devis/">Demander des devis</a><a href="{BASE}/diagnostiqueurs/">Vous êtes diagnostiqueur ?</a><a href="{BASE}/espace-pro/">Espace pro</a><a href="{BASE}/mentions-legales/">Mentions légales</a><a href="{BASE}/confidentialite/">Politique de confidentialité</a><a href="{BASE}/conditions-utilisation/">Conditions d'utilisation</a><a href="{BASE}/conditions-professionnels/">Conditions des professionnels</a><a href="{BASE}/charte-professionnels/">Charte des diagnostiqueurs</a></div>
+<div><b>{NOM}</b><a href="{BASE}/devis/">Demander des devis</a><a href="{BASE}/diagnostiqueurs/">Vous êtes diagnostiqueur ?</a><a href="{BASE}/espace-pro/">Espace pro</a><a href="{BASE}/partenaires/">Devenir partenaire</a><a href="{BASE}/mentions-legales/">Mentions légales</a><a href="{BASE}/confidentialite/">Politique de confidentialité</a><a href="{BASE}/conditions-utilisation/">Conditions d'utilisation</a><a href="{BASE}/conditions-professionnels/">Conditions des professionnels</a><a href="{BASE}/charte-professionnels/">Charte des diagnostiqueurs</a></div>
 </div><p class="note" style="color:#9FB2AE;margin-top:20px">Site indépendant, sans lien avec l'administration. Les règles citées viennent de service-public.gouv.fr et des textes officiels ; la réglementation peut évoluer.</p></div></footer>
 </body>
 </html>
@@ -445,6 +445,27 @@ def build():
 <p style="margin-top:28px"><a class="btn" href="#pro">Créer mon compte gratuit</a></p>''' + ('<h2>Guides pour les diagnostiqueurs</h2><div class="cards">' + "".join(f'<a class="card" href="{BASE}/guides/{x["slug"]}/"><b>{e(x["h1"])}</b></a>' for x in GUIDES if x.get("public") == "pro") + '</div>' if any(x.get("public") == "pro" for x in GUIDES) else "")
     page("/diagnostiqueurs/", "Diagnostiqueur immobilier : trouvez des clients près de chez vous", "Diagnostiqueur immobilier certifié ? Recevez gratuitement les demandes de devis des particuliers de vos départements. Inscription gratuite, 3 contacts offerts, sans abonnement.", body, [("Diagnostiqueurs", "")], js="pro.js", og=('Des clients près de chez vous, sans démarcher', 'Diagnostiqueurs'))
 
+    # Partenaires (6 déc 2026, Jeremy : « une page devenir partenaire pour tout ce qui tourne autour, centres de formation, etc. »)
+    body = f'''<div class="narrow"><h1>Devenir partenaire de Diagnostic Logement</h1>
+<p class="lead">Centre de formation, organisme de certification, assureur, éditeur de logiciel ou fabricant de matériel : vous travaillez avec les diagnostiqueurs immobiliers ? Faisons-nous connaître ensemble auprès des diagnostiqueurs en activité et de ceux qui se lancent.</p>
+<h2>Pour les centres de formation</h2>
+<p>Vos stagiaires sortent certifiés, mais sans clients. Diagnostic Logement leur transmet les demandes de devis des particuliers de leur secteur, sans abonnement : c'est exactement ce dont un diagnostiqueur qui démarre a besoin.</p>
+<ul><li><b>Un avantage pour vos stagiaires :</b> des contacts offerts en plus des 3 contacts de bienvenue, avec un code propre à votre centre.</li>
+<li><b>Votre centre présenté</b> dans nos guides pour les futurs diagnostiqueurs (formation, certification, devenir diagnostiqueur), avec un lien vers votre site.</li>
+<li><b>Un argument de plus</b> dans vos présentations : « après la formation, une source de premiers clients ».</li></ul>
+<h2>Pour les assureurs, éditeurs de logiciels et fabricants de matériel</h2>
+<p>Les diagnostiqueurs qui s'installent cherchent une assurance responsabilité civile professionnelle, un logiciel et du matériel. Nos guides pour les professionnels répondent à ces questions : votre offre peut y être présentée, clairement signalée comme partenaire, avec un avantage réservé aux diagnostiqueurs inscrits.</p>
+<h2>Pour les organismes de certification et les fédérations</h2>
+<p>Nous vérifions chaque diagnostiqueur inscrit dans l'annuaire officiel et nous publions des guides fiables, sourcés sur les textes officiels. Nous sommes ouverts à toute collaboration qui aide les particuliers à choisir un professionnel certifié.</p>
+<h2>Nos engagements</h2>
+<ul><li>Chaque partenariat est indiqué clairement aux lecteurs.</li>
+<li>Nous ne recommandons que des organismes réels et en règle (centres certifiés, assureurs agréés).</li>
+<li>Aucune donnée de nos utilisateurs n'est transmise à un partenaire.</li></ul>
+<h2>Nous écrire</h2>
+<p>Présentez-nous votre organisme et ce que vous proposez aux diagnostiqueurs : <a href="mailto:contact@diagnostic-logement.fr?subject=Partenariat%20Diagnostic%20Logement">contact@diagnostic-logement.fr</a>. Nous vous répondons sous quelques jours.</p>
+<h2>Guides pour les diagnostiqueurs</h2><div class="cards">{"".join(f'<a class="card" href="{BASE}/guides/{x["slug"]}/"><b>{e(x["h1"])}</b></a>' for x in GUIDES if x.get("public") == "pro")}</div>
+</div>'''
+    urls.append(page("/partenaires/", "Devenir partenaire : centres de formation, assureurs, logiciels", "Centre de formation, assureur, éditeur de logiciel ou fabricant de matériel pour diagnostiqueurs immobiliers ? Devenez partenaire de Diagnostic Logement.", body, [("Devenir partenaire", "")], og=("Devenir partenaire de Diagnostic Logement", "Partenaires")))
     page("/annuler-ma-demande/", "Annuler ma demande de devis", "Annuler une demande de devis de diagnostic immobilier.", f'<div class="narrow"><h1>Annuler ma demande de devis</h1><div id="annul"><p class="note">Chargement...</p></div><noscript>Activez JavaScript, ou répondez simplement à l\'e-mail de confirmation pour annuler.</noscript></div>', [("Annuler ma demande", "")], js="annuler.js")
     page("/espace-pro/", "Espace diagnostiqueur", "Connectez-vous à votre espace diagnostiqueur pour voir les demandes de devis de votre secteur.", f'<div class="narrow"><h1>Espace diagnostiqueur</h1><div id="pro"><p class="note">Chargement...</p></div><noscript>Activez JavaScript pour vous connecter.</noscript></div>', [("Espace pro", "")], js="pro.js")
 
