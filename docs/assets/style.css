@@ -231,3 +231,7 @@ form:not(.js-etapes) .d-nav .d-suiv,form:not(.js-etapes) .d-nav .d-prec{display:
 .s-b.on{background:var(--c);color:#fff}
 .s-b:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 .suivi textarea{width:100%;box-sizing:border-box}
+.s-arch{margin-top:4px;font-size:15px}
+.s-archives{margin:8px 0 18px}
+.s-archives summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--muted)}
+.s-archives .demande{opacity:.85}
