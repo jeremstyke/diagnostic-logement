@@ -239,3 +239,18 @@
     } else nat.remove();
   });
 })();
+// Encadré « Diagnostiqueurs inscrits » des pages de villes (6 déc 2026) : pros validés qui acceptent d'apparaître.
+(function () {
+  var b = document.querySelector('.pros-ville'); if (!b) return;
+  var L = { dpe: 'DPE', amiante: 'amiante', plomb: 'plomb', elec: 'électricité', gaz: 'gaz', termites: 'termites', erp: 'ERP', carrez: 'Carrez', audit: 'audit énergétique', merule: 'mérule', assainissement: 'assainissement' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  fetch('https://txvrlvcxfnylnrpdrxtt.supabase.co/functions/v1/dl-pro', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ a: 'pros_ville', ville: b.dataset.ville, dep: b.dataset.dep }) })
+    .then(function (r) { return r.json(); }).then(function (r) {
+      var ps = (r && r.pros) || []; var base = window.DL_BASE || '';
+      b.innerHTML = '<div class="panel pv"><b>Diagnostiqueurs vérifiés sur Diagnostic Logement</b>' + (ps.length
+        ? '<ul>' + ps.map(function (p) { return '<li><b>' + esc(p.nom) + '</b> <span class="note">' + esc(p.ville) + (p.km != null ? ', à ' + p.km + ' km' : '') + (p.diags && p.diags.length ? ' · ' + esc(p.diags.map(function (d) { return L[d] || d; }).join(', ')) : '') + '</span></li>'; }).join('') + '</ul><p class="note">Certification vérifiée dans l\u2019annuaire officiel. Pour les contacter, demandez vos devis ci-dessus.</p>'
+        : '<p class="note">Aucun diagnostiqueur de ce secteur n\u2019a encore choisi d\u2019apparaître ici. Demandez vos devis ci-dessus : nous les transmettons aux professionnels certifiés du secteur.</p>') +
+        '<p class="note">Vous êtes diagnostiqueur ? <a href="' + base + '/diagnostiqueurs/">Apparaître sur cette page</a></p></div>';
+    }).catch(function () {});
+})();
+

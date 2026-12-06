@@ -122,9 +122,9 @@ def page(path, title, desc, body, crumbs=None, ld=None, js="", og=None):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{ogimg}">
 <meta name="theme-color" content="#0B6E5C">
 <link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{BASE}/assets/style.css?v=16">
+<link rel="stylesheet" href="{BASE}/assets/style.css?v=17">
 <script>window.DL_BASE="{BASE}"</script>
-<script src="{BASE}/assets/app.js?v=5" defer></script>{f'<script src="{BASE}/assets/{js}?v=12" defer></script>' if js else ""}
+<script src="{BASE}/assets/app.js?v=6" defer></script>{f'<script src="{BASE}/assets/{js}?v=13" defer></script>' if js else ""}
 {ldj}
 </head>
 <body>
@@ -379,6 +379,25 @@ def build():
     # Villes
     body = f'<h1>Diagnostic immobilier par ville</h1><p class="lead">Choisissez votre ville pour connaître les diagnostics à prévoir et recevoir des devis de diagnostiqueurs certifiés du secteur.</p>{villes_html}'
     urls.append(page("/diagnostic-immobilier/", "Diagnostic immobilier par ville : devis de diagnostiqueurs certifiés", "Trouvez un diagnostiqueur immobilier certifié dans votre ville et recevez jusqu'à 3 devis gratuits.", body, [("Par ville", "")], og=('Diagnostic immobilier dans votre ville', 'Devis gratuits')))
+    ANN = json.load(open(os.path.join(os.path.dirname(__file__), "annuaire.json"), encoding="utf-8"))
+    ANNV = {x[0]: x[1:] for x in ANN["villes"]}
+    ANND = date.fromisoformat(ANN["date"])
+    MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+    def nb(n): return f"{n:,}".replace(",", "\u202f")
+    def bloc_annuaire(v, dep):
+        t = ANNV.get(v)
+        if not t: return ""
+        tot, dpe, ami, plo, ele, gaz, ter, aud = t
+        lignes = [("DPE", dpe), ("Amiante", ami), ("Plomb", plo), ("Électricité", ele), ("Gaz", gaz), ("Termites", ter), ("Audit énergétique", aud)]
+        mx = max(x for _, x in lignes) or 1
+        barres = "".join(f'<li><span>{l}</span><i style="--p:{round(100 * x / mx)}%"></i><b>{nb(x)}</b></li>' for l, x in lignes)
+        rare = [l for l, x in lignes if x < 15 and l != "Audit énergétique"]
+        conseil = f" Attention, peu de diagnostiqueurs sont certifiés pour {' et '.join(x.lower() for x in rare)} dans le secteur : demandez vos devis tôt." if rare else ""
+        return f'''<h2>Combien de diagnostiqueurs certifiés autour de {e(v)} ?</h2>
+<p>D'après l'annuaire officiel du ministère du Logement, <b>{nb(tot)} diagnostiqueurs</b> ont au moins une certification valable et sont installés à moins de {ANN["rayon"]} km de {e(v)} ({ANND.day} {MOIS[ANND.month - 1]} {ANND.year}). Nombre de diagnostiqueurs certifiés par domaine :</p>
+<ul class="annu">{barres}</ul>
+<p class="note">Un même diagnostiqueur a souvent plusieurs certifications. Source : <a href="https://www.data.gouv.fr/fr/datasets/5bc5df57634f417a900a5ed0/" rel="noopener" target="_blank">annuaire des diagnostiqueurs immobiliers certifiés</a>, data.gouv.fr. Comptage par adresse professionnelle déclarée.{conseil}</p>
+<div class="pros-ville" data-ville="{e(v)}" data-dep="{dep}"></div>'''
     for i, (v, dep) in enumerate(VILLES):
         voisines = [x for x, d in VILLES if d == dep and x != v] or [x for x, _ in VILLES[max(0, i - 2):i + 3] if x != v][:3]
         body = f'''<h1>Diagnostic immobilier et DPE à {e(v)}</h1>
@@ -387,6 +406,7 @@ def build():
 <div class="narrow">
 <h2>Combien coûte un diagnostic à {e(v)} ?</h2>
 <p>Les prix sont libres. En moyenne en France, un DPE coûte 100 à 160 € pour un studio ou un T2, environ 188 € pour un T3 et environ 245 € pour une maison. Les tarifs à {e(v)} peuvent être plus élevés ou plus bas selon les frais de déplacement et la demande : comparer plusieurs devis est le meilleur moyen de payer le juste prix. <a href="{BASE}/prix-dpe/">Estimer le prix de mon DPE</a></p>
+{bloc_annuaire(v, dep)}
 <h2>Les diagnostics à prévoir à {e(v)}</h2>
 <p>Ils dépendent de l'année de construction, des installations et de la commune : le plomb pour un logement d'avant 1949, l'amiante pour un permis d'avant juillet 1997, l'électricité et le gaz pour une installation de plus de 15 ans. Les termites et les mérules ne sont obligatoires que si la commune est dans une zone fixée par arrêté préfectoral : votre diagnostiqueur ou la mairie de {e(v)} vous le dira. <a href="{BASE}/">Faire le test en 1 minute</a></p>
 {PROBAND}

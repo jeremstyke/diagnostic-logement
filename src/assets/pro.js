@@ -79,13 +79,14 @@
       '</div><div class="commune f"><span>Ville où vous êtes basé</span><div class="c-ligne"><input class="c-saisie" value="' + esc(p.ville ? p.ville : '') + '" placeholder="Code postal ou nom de la ville" autocomplete="off"><button type="button" class="c-loc">Me localiser</button></div><ul class="c-liste" hidden></ul><input type="hidden" name="insee" value="' + esc(p.insee) + '"><input type="hidden" name="cp"><input type="hidden" name="ville" value="' + esc(p.ville) + '"></div>' +
       '<div class="grid2"><label class="f">Rayon d\u2019intervention<select name="rayon">' + [10, 20, 30, 50, 80, 120].map(function (k) { return '<option value="' + k + '"' + (k === p.rayon ? ' selected' : '') + '>' + k + ' km</option>'; }).join('') + '</select></label>' +
       '<label class="f">Départements entiers en plus (facultatif)<input name="deps" placeholder="Exemple : 38, 69" value="' + esc(p.deps.join(', ')) + '"></label></div>' +
+      '<label class="consent"><input type="checkbox" name="visible"' + (p.visible ? ' checked' : '') + '> <span>Apparaître sur la page de ma ville (nom de l\u2019entreprise, ville et diagnostics, jamais votre e-mail ni votre téléphone). Vous pouvez décocher à tout moment.</span></label>' +
       (p.charte ? '' : '<label class="consent"><input type="checkbox" name="charte"> <span>J\u2019accepte la <a href="' + (window.DL_BASE || '') + '/charte-professionnels/" target="_blank">charte des diagnostiqueurs</a>.</span></label>') + '<button class="btn full">Enregistrer</button><p class="status"></p></form>' +
       '<p style="margin-top:24px"><button class="lien" id="deco">Me déconnecter</button> · <button class="lien" id="sup" style="color:var(--warn)">Supprimer mon compte</button></p>';
     if (window.dlCommune) window.dlCommune(box.querySelector('#f3 .commune'));
     document.getElementById('f3').onsubmit = function (e) {
       e.preventDefault(); var f = this, st = f.querySelector('.status'); st.textContent = 'Enregistrement...';
       if (!f.insee.value) { st.textContent = 'Choisissez votre ville dans la liste.'; return; } if (f.charte && !f.charte.checked) { st.textContent = 'Acceptez la charte pour continuer.'; return; }
-      call({ a: 'profil', s: S, nom: f.nom.value, entreprise: f.entreprise.value, tel: f.tel.value, certif: f.certif.value, insee: f.insee.value, rayon: f.rayon.value, deps: f.deps.value, charte: !!(f.charte ? f.charte.checked : p.charte) }).then(function (r) { if (r.ok) charger(); else st.textContent = 'Enregistrement impossible.'; });
+      call({ a: 'profil', s: S, nom: f.nom.value, entreprise: f.entreprise.value, tel: f.tel.value, certif: f.certif.value, insee: f.insee.value, rayon: f.rayon.value, deps: f.deps.value, visible: !!f.visible.checked, diags: p.diags, charte: !!(f.charte ? f.charte.checked : p.charte) }).then(function (r) { if (r.ok) charger(); else st.textContent = 'Enregistrement impossible.'; });
     };
     Array.prototype.forEach.call(box.querySelectorAll('.client'), function (c) {
       var id = c.getAttribute('data-c'), ta = c.querySelector('textarea'), st = c.querySelector('.status'), tm;
