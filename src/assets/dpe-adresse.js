@@ -91,7 +91,7 @@
         '<br><a href="https://observatoire-dpe-audit.ademe.fr/afficher-dpe/' + encodeURIComponent(d.numero_dpe) + '" rel="noopener" target="_blank">Voir le DPE complet (ADEME)</a> <span class="note">n° ' + esc(d.numero_dpe) + '</span></div></div>';
     }).join('');
     h += '<div class="panel cta-dpe"><b>' + (pire ? 'Logement classé ' + pire + ' ? ' : 'Vous vendez ou louez ? ') + '</b>' + (pire ? 'Un nouveau DPE réalisé après travaux peut changer la classe. ' : 'Le DPE ne suffit pas : d’autres diagnostics peuvent être obligatoires. ') +
-      '<p style="margin:12px 0 0"><a class="btn" href="' + BASE + '/devis/">Recevoir 3 devis gratuits</a> <a class="btn ghost" href="' + BASE + (pire ? '/dpe-location/' : '/') + '">' + (pire ? 'Puis-je encore louer ?' : 'Quels diagnostics pour moi ?') + '</a></p></div>';
+      '<p class="dpe-ctas"><a class="btn" href="' + BASE + '/devis/">Recevoir 3 devis gratuits</a><a class="btn ghost" href="' + BASE + (pire ? '/dpe-location/' : '/') + '">' + (pire ? 'Puis-je encore louer ?' : 'Quels diagnostics pour moi ?') + '</a></p></div>';
     res.innerHTML = h;
     res.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

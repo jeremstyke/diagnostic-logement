@@ -122,9 +122,9 @@ def page(path, title, desc, body, crumbs=None, ld=None, js="", og=None):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{ogimg}">
 <meta name="theme-color" content="#0B6E5C">
 <link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{BASE}/assets/style.css?v=19">
+<link rel="stylesheet" href="{BASE}/assets/style.css?v=20">
 <script>window.DL_BASE="{BASE}"</script>
-<script src="{BASE}/assets/app.js?v=6" defer></script><script src="{BASE}/assets/assistant.js?v=1" defer></script>{f'<script src="{BASE}/assets/{js}?v=15" defer></script>' if js else ""}
+<script src="{BASE}/assets/app.js?v=6" defer></script><script src="{BASE}/assets/assistant.js?v=1" defer></script>{f'<script src="{BASE}/assets/{js}?v=16" defer></script>' if js else ""}
 {ldj}
 </head>
 <body>

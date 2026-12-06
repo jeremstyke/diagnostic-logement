@@ -279,3 +279,5 @@ form:not(.js-etapes) .d-nav .d-suiv,form:not(.js-etapes) .d-nav .d-prec{display:
 .dla-f .btn{padding:10px 14px;font-size:15px}
 .dla-note{margin:0;padding:0 12px 10px;font-size:12px;color:var(--muted)}
 @media print{.dla-bt,.dla{display:none}}
+.dpe-ctas{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.dpe-ctas .btn{flex:1 1 220px;text-decoration:none}
