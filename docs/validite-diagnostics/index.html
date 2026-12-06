@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://diagnostic-logement.fr/og/validite-diagnostics.png">
 <meta name="theme-color" content="#0B6E5C">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=15">
+<link rel="stylesheet" href="/assets/style.css?v=16">
 <script>window.DL_BASE=""</script>
 <script src="/assets/app.js?v=5" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://diagnostic-logement.fr/"}, {"@type": "ListItem", "position": 2, "name": "Validité des diagnostics", "item": "https://diagnostic-logement.fr/validite-diagnostics/"}]}]}</script>
@@ -24,36 +24,19 @@
 <a class="logo" href="/"><i aria-hidden="true"><b style="background:var(--A);width:40%"></b><b style="background:var(--B);width:50%"></b><b style="background:var(--C);width:60%"></b><b style="background:var(--D);width:70%"></b><b style="background:var(--E);width:80%"></b><b style="background:var(--F);width:90%"></b><b style="background:var(--G);width:100%"></b></i><span>Diagnostic Logement</span></a>
 <a class="hd-pro" href="/diagnostiqueurs/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Espace pro</a>
 <a class="btn hd-cta" href="/devis/">Devis gratuits</a>
-</div><nav class="main" aria-label="Menu"><div class="wrap"><a href="/">Quels diagnostics ?</a><a href="/prix-dpe/">Prix du DPE</a><a href="/dpe-location/">DPE et location</a><a href="/validite-diagnostics/">Validité</a><a href="/guides/">Guides</a><a href="/diagnostic-immobilier/">Par ville</a></div></nav></header>
+</div><nav class="main" aria-label="Menu"><div class="wrap"><a href="/">Quels diagnostics ?</a><a href="/prix-dpe/">Prix du DPE</a><a href="/dpe-adresse/">DPE d'une adresse</a><a href="/dpe-location/">DPE et location</a><a href="/validite-diagnostics/">Validité</a><a href="/guides/">Guides</a><a href="/diagnostic-immobilier/">Par ville</a></div></nav></header>
 <main class="wrap">
 <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Validité des diagnostics</span></nav>
-<h1>Durée de validité des diagnostics immobiliers</h1>
-<p class="lead">Vos diagnostics sont-ils encore valables pour vendre ou louer ? Indiquez la date du rapport :</p>
-<form class="panel" id="valide" onsubmit="return false">
-<fieldset><legend>Pour</legend><div class="chips"><label><input type="radio" name="vop" value="vente"><span>Une vente</span></label><label><input type="radio" name="vop" value="location"><span>Une location</span></label></div></fieldset>
-<div class="grid2"><label class="f">Diagnostic<select id="vdiag"><option value="">Choisir</option><option value="dpe">DPE</option><option value="audit">Audit énergétique</option><option value="elec">Électricité</option><option value="gaz">Gaz</option><option value="termites">Termites</option><option value="erp">État des risques (ERP)</option><option value="plombp">Plomb (avec présence de plomb)</option><option value="amiantep">Amiante (avec présence d'amiante)</option><option value="assai">Assainissement non collectif</option></select></label>
-<label class="f">Date du rapport<input id="vdate" type="date"></label></div>
-</form>
-<div id="valide-res" class="res" aria-live="polite"></div>
-<div class="narrow">
-<h2>Le tableau des durées</h2>
-<div class="tablewrap"><table><tr><th>Diagnostic</th><th>Vente</th><th>Location</th></tr>
-<tr><td>DPE</td><td colspan="2">10 ans (les DPE faits avant le 1er juillet 2021 ne sont plus valables)</td></tr>
-<tr><td>Audit énergétique</td><td>5 ans</td><td>Non demandé</td></tr>
-<tr><td>Amiante</td><td colspan="2">Illimité sans amiante (si fait depuis le 1er avril 2013), 3 ans s'il y en a</td></tr>
-<tr><td>Plomb (CREP)</td><td>Illimité sans plomb, 1 an s'il y en a</td><td>Illimité sans plomb, 6 ans s'il y en a</td></tr>
-<tr><td>Électricité, gaz</td><td>3 ans</td><td>6 ans</td></tr>
-<tr><td>Termites</td><td>6 mois</td><td>Non demandé</td></tr>
-<tr><td>État des risques (ERP)</td><td>6 mois</td><td>6 mois</td></tr>
-<tr><td>Assainissement non collectif</td><td>3 ans</td><td>Non demandé</td></tr>
-<tr><td>Surface Carrez ou Boutin</td><td colspan="2">Illimité, sauf travaux qui changent la surface</td></tr></table></div>
-<p>Pour une vente, chaque diagnostic doit encore être valable le jour de la signature de l'acte chez le notaire, pas seulement au compromis.</p>
-<p><a class="btn" href="/devis/">Refaire mes diagnostics</a></p>
-<p class="src">Sources : service-public.gouv.fr (fiches vente et location), economie.gouv.fr (audit énergétique).</p>
-</div>
+<div class="narrow"><h1>Trouver le DPE d'un logement par son adresse</h1>
+<p class="lead">Tapez une adresse : vous voyez gratuitement les DPE enregistrés à cette adresse, leur classe énergie, leur date et s'ils sont encore valables.</p>
+<div class="panel" id="dpeadr"><label class="f" for="adr-q">Adresse du logement</label><div class="c-ligne"><input id="adr-q" class="c-saisie" placeholder="Exemple : 12 rue de la République, Lyon" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="adr-l" aria-autocomplete="list"><button type="button" class="c-loc" id="adr-loc">Me localiser</button></div>
+<ul class="c-liste" id="adr-l" role="listbox" hidden></ul><p class="note">Source : base des DPE de l'ADEME (données publiques, DPE réalisés depuis juillet 2021) et Base Adresse Nationale.</p></div>
+<div id="adr-res" aria-live="polite"></div>
+<h2>Questions fréquentes</h2><details class="faq"><summary>Où trouver le DPE d&#x27;un logement ?</summary><p>Tous les DPE réalisés depuis juillet 2021 sont enregistrés par l&#x27;ADEME et publiés en données ouvertes. Cet outil les recherche à partir de l&#x27;adresse. Le propriétaire doit aussi remettre le DPE complet lors d&#x27;une vente ou d&#x27;une location.</p></details><details class="faq"><summary>Pourquoi je ne trouve pas de DPE à mon adresse ?</summary><p>Soit aucun DPE n&#x27;a été fait depuis juillet 2021, soit l&#x27;adresse a été mal saisie par le diagnostiqueur. Les DPE plus anciens ne sont plus valables depuis le 1er janvier 2025 : il faut en refaire un pour vendre ou louer.</p></details><details class="faq"><summary>Un DPE trouvé ici est-il encore valable ?</summary><p>Un DPE réalisé depuis juillet 2021 est valable 10 ans. La date de fin de validité est indiquée pour chaque DPE trouvé.</p></details><details class="faq"><summary>Dans un immeuble, comment savoir quel DPE est le mien ?</summary><p>Un immeuble peut avoir un DPE par appartement. Repérez le vôtre grâce à la surface, à l&#x27;étage et au complément d&#x27;adresse indiqués pour chaque DPE.</p></details>
+<p class="src">Sources : <a href="https://observatoire-dpe-audit.ademe.fr/" rel="noopener">observatoire DPE de l'ADEME</a>, <a href="https://www.data.gouv.fr/dataservices/api-dpe-logements" rel="noopener">API DPE logements (data.gouv.fr)</a>, <a href="https://adresse.data.gouv.fr/" rel="noopener">Base Adresse Nationale</a>.</p></div>
 </main>
 <footer><div class="wrap"><div class="cols">
-<div><b>Outils gratuits</b><a href="/">Quels diagnostics pour mon logement ?</a><a href="/prix-dpe/">Prix d'un DPE</a><a href="/dpe-location/">Puis-je louer mon logement ?</a><a href="/validite-diagnostics/">Validité des diagnostics</a><a href="/guides/">Tous les guides</a></div>
+<div><b>Outils gratuits</b><a href="/">Quels diagnostics pour mon logement ?</a><a href="/prix-dpe/">Prix d'un DPE</a><a href="/dpe-adresse/">Trouver le DPE d'une adresse</a><a href="/dpe-location/">Puis-je louer mon logement ?</a><a href="/validite-diagnostics/">Validité des diagnostics</a><a href="/guides/">Tous les guides</a></div>
 <div><b>Diagnostic par ville</b><a href="/diagnostic-immobilier/paris/">Paris</a><a href="/diagnostic-immobilier/marseille/">Marseille</a><a href="/diagnostic-immobilier/lyon/">Lyon</a><a href="/diagnostic-immobilier/toulouse/">Toulouse</a><a href="/diagnostic-immobilier/nice/">Nice</a><a href="/diagnostic-immobilier/nantes/">Nantes</a><a href="/diagnostic-immobilier/montpellier/">Montpellier</a><a href="/diagnostic-immobilier/strasbourg/">Strasbourg</a><a href="/diagnostic-immobilier/">Toutes les villes</a></div>
 <div><b>Diagnostic Logement</b><a href="/devis/">Demander des devis</a><a href="/diagnostiqueurs/">Vous êtes diagnostiqueur ?</a><a href="/espace-pro/">Espace pro</a><a href="/mentions-legales/">Mentions légales</a><a href="/confidentialite/">Politique de confidentialité</a><a href="/conditions-utilisation/">Conditions d'utilisation</a><a href="/conditions-professionnels/">Conditions des professionnels</a><a href="/charte-professionnels/">Charte des diagnostiqueurs</a></div>
 </div><p class="note" style="color:#9FB2AE;margin-top:20px">Site indépendant, sans lien avec l'administration. Les règles citées viennent de service-public.gouv.fr et des textes officiels ; la réglementation peut évoluer.</p></div></footer>
