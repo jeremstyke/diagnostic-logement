@@ -350,6 +350,7 @@ def build():
     cartes = "".join(f'<a class="card card-img" href="{BASE}/guides/{g["slug"]}/"><img src="{BASE}/og/guides-{g["slug"]}-bandeau.webp" width="1200" height="480" alt="" loading="lazy"><b>{e(g["h1"])}</b><span>{e(g["desc"][:120])}...</span></a>' for g in reversed(GUIDES))
     urls.append(page("/guides/", "Guides du diagnostic immobilier : DPE, amiante, Carrez, audit", "Tous nos guides pour comprendre les diagnostics immobiliers : nouveau DPE 2026, loi Carrez, audit énergétique, amiante, électricité.", f'<h1>Guides du diagnostic immobilier</h1><p class="lead">Des explications claires, vérifiées sur les sources officielles, pour comprendre vos diagnostics avant de vendre ou de louer.</p><div class="cards">{cartes}</div>', [("Guides", "")], og=('Les guides du diagnostic immobilier', 'Guides')))
     BANDE_CLIENT = '''<section class="pro-band" style="margin:30px 0"><div><b>Besoin de ce diagnostic ?</b><span>Recevez jusqu'à 3 devis de diagnostiqueurs certifiés et vérifiés près de chez vous. Gratuit, sans engagement.</span></div><a class="btn" href="{B}/devis/">Devis gratuits</a></section>'''.replace("{B}", BASE)
+    PART = f'''<p class="note" style="margin-top:-14px">Vous êtes un centre de formation, un assureur ou un éditeur de logiciel pour diagnostiqueurs ? <a href="{BASE}/partenaires/">Devenez partenaire</a> et faites-vous connaître des diagnostiqueurs qui se lancent.</p>'''
     BANDE_PRO = f'''<section class="pro-band" style="margin:30px 0"><div><b>Vous êtes diagnostiqueur certifié ?</b><span>Recevez les demandes de devis des particuliers de votre secteur. Inscription gratuite, 3 contacts offerts, sans abonnement.</span></div><a class="btn" href="{BASE}/diagnostiqueurs/">Créer mon compte gratuit</a></section>'''
     for g in GUIDES:
         url = f"{SITE}/guides/{g['slug']}/"
@@ -364,7 +365,7 @@ def build():
 {partage(g["h1"])}
 <p class="lead">{e(g["chapo"])}</p>
 {corps}
-{BANDE_PRO if g.get("public") == "pro" else BANDE_CLIENT}
+{BANDE_PRO + PART if g.get("public") == "pro" else BANDE_CLIENT}
 <h2>Questions fréquentes</h2>{faq}
 <div class="partage-fin"><b>Ce guide vous a aidé ? Partagez-le</b>{partage(g["h1"])}</div>
 <p class="src">Sources : {" ; ".join(e(x) for x in g["sources"])}.</p>
@@ -461,11 +462,20 @@ def build():
 <ul><li>Chaque partenariat est indiqué clairement aux lecteurs.</li>
 <li>Nous ne recommandons que des organismes réels et en règle (centres certifiés, assureurs agréés).</li>
 <li>Aucune donnée de nos utilisateurs n'est transmise à un partenaire.</li></ul>
-<h2>Nous écrire</h2>
-<p>Présentez-nous votre organisme et ce que vous proposez aux diagnostiqueurs : <a href="mailto:contact@diagnostic-logement.fr?subject=Partenariat%20Diagnostic%20Logement">contact@diagnostic-logement.fr</a>. Nous vous répondons sous quelques jours.</p>
+<h2 id="contact">Proposer un partenariat</h2>
+<form class="panel" id="partenaire">
+<label class="f">Vous êtes<select name="type"><option value="formation">Un centre de formation</option><option value="certification">Un organisme de certification</option><option value="assurance">Un assureur ou un courtier</option><option value="logiciel">Un éditeur de logiciel</option><option value="materiel">Un fabricant ou vendeur de matériel</option><option value="federation">Une fédération ou un syndicat</option><option value="autre">Autre</option></select></label>
+<div class="grid2"><label class="f">Organisme<input name="organisme" required maxlength="120"></label><label class="f">Votre nom<input name="nom" maxlength="80"></label>
+<label class="f">E-mail<input name="email" type="email" required maxlength="190"></label><label class="f">Téléphone (facultatif)<input name="tel" type="tel" maxlength="25"></label></div>
+<label class="f">Site internet (facultatif)<input name="site" maxlength="200" placeholder="https://"></label>
+<label class="f">Votre proposition<textarea name="message" required rows="4" maxlength="2000" placeholder="Présentez votre organisme et ce que vous aimeriez proposer aux diagnostiqueurs."></textarea></label>
+<input name="piege" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<button class="btn full">Envoyer ma proposition</button><p class="status"></p>
+<p class="note">Vos coordonnées servent uniquement à vous répondre. Vous pouvez aussi écrire à <a href="mailto:contact@diagnostic-logement.fr?subject=Partenariat">contact@diagnostic-logement.fr</a>.</p>
+</form>
 <h2>Guides pour les diagnostiqueurs</h2><div class="cards">{"".join(f'<a class="card" href="{BASE}/guides/{x["slug"]}/"><b>{e(x["h1"])}</b></a>' for x in GUIDES if x.get("public") == "pro")}</div>
 </div>'''
-    urls.append(page("/partenaires/", "Devenir partenaire : centres de formation, assureurs, logiciels", "Centre de formation, assureur, éditeur de logiciel ou fabricant de matériel pour diagnostiqueurs immobiliers ? Devenez partenaire de Diagnostic Logement.", body, [("Devenir partenaire", "")], og=("Devenir partenaire de Diagnostic Logement", "Partenaires")))
+    urls.append(page("/partenaires/", "Devenir partenaire : centres de formation, assureurs, logiciels", "Centre de formation, assureur, éditeur de logiciel ou fabricant de matériel pour diagnostiqueurs immobiliers ? Devenez partenaire de Diagnostic Logement.", body, [("Devenir partenaire", "")], js="partenaires.js", og=("Devenir partenaire de Diagnostic Logement", "Partenaires")))
     page("/annuler-ma-demande/", "Annuler ma demande de devis", "Annuler une demande de devis de diagnostic immobilier.", f'<div class="narrow"><h1>Annuler ma demande de devis</h1><div id="annul"><p class="note">Chargement...</p></div><noscript>Activez JavaScript, ou répondez simplement à l\'e-mail de confirmation pour annuler.</noscript></div>', [("Annuler ma demande", "")], js="annuler.js")
     page("/espace-pro/", "Espace diagnostiqueur", "Connectez-vous à votre espace diagnostiqueur pour voir les demandes de devis de votre secteur.", f'<div class="narrow"><h1>Espace diagnostiqueur</h1><div id="pro"><p class="note">Chargement...</p></div><noscript>Activez JavaScript pour vous connecter.</noscript></div>', [("Espace pro", "")], js="pro.js")
 

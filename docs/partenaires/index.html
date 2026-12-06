@@ -16,7 +16,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css?v=20">
 <script>window.DL_BASE=""</script>
-<script src="/assets/app.js?v=6" defer></script><script src="/assets/assistant.js?v=1" defer></script>
+<script src="/assets/app.js?v=6" defer></script><script src="/assets/assistant.js?v=1" defer></script><script src="/assets/partenaires.js?v=17" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://diagnostic-logement.fr/"}, {"@type": "ListItem", "position": 2, "name": "Devenir partenaire", "item": "https://diagnostic-logement.fr/partenaires/"}]}]}</script>
 </head>
 <body>
@@ -42,8 +42,17 @@
 <ul><li>Chaque partenariat est indiqué clairement aux lecteurs.</li>
 <li>Nous ne recommandons que des organismes réels et en règle (centres certifiés, assureurs agréés).</li>
 <li>Aucune donnée de nos utilisateurs n'est transmise à un partenaire.</li></ul>
-<h2>Nous écrire</h2>
-<p>Présentez-nous votre organisme et ce que vous proposez aux diagnostiqueurs : <a href="mailto:contact@diagnostic-logement.fr?subject=Partenariat%20Diagnostic%20Logement">contact@diagnostic-logement.fr</a>. Nous vous répondons sous quelques jours.</p>
+<h2 id="contact">Proposer un partenariat</h2>
+<form class="panel" id="partenaire">
+<label class="f">Vous êtes<select name="type"><option value="formation">Un centre de formation</option><option value="certification">Un organisme de certification</option><option value="assurance">Un assureur ou un courtier</option><option value="logiciel">Un éditeur de logiciel</option><option value="materiel">Un fabricant ou vendeur de matériel</option><option value="federation">Une fédération ou un syndicat</option><option value="autre">Autre</option></select></label>
+<div class="grid2"><label class="f">Organisme<input name="organisme" required maxlength="120"></label><label class="f">Votre nom<input name="nom" maxlength="80"></label>
+<label class="f">E-mail<input name="email" type="email" required maxlength="190"></label><label class="f">Téléphone (facultatif)<input name="tel" type="tel" maxlength="25"></label></div>
+<label class="f">Site internet (facultatif)<input name="site" maxlength="200" placeholder="https://"></label>
+<label class="f">Votre proposition<textarea name="message" required rows="4" maxlength="2000" placeholder="Présentez votre organisme et ce que vous aimeriez proposer aux diagnostiqueurs."></textarea></label>
+<input name="piege" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<button class="btn full">Envoyer ma proposition</button><p class="status"></p>
+<p class="note">Vos coordonnées servent uniquement à vous répondre. Vous pouvez aussi écrire à <a href="mailto:contact@diagnostic-logement.fr?subject=Partenariat">contact@diagnostic-logement.fr</a>.</p>
+</form>
 <h2>Guides pour les diagnostiqueurs</h2><div class="cards"><a class="card" href="/guides/devenir-diagnostiqueur-immobilier/"><b>Devenir diagnostiqueur immobilier indépendant : formation, certification, assurance et premiers clients</b></a><a class="card" href="/guides/salaire-diagnostiqueur-immobilier/"><b>Salaire d&#x27;un diagnostiqueur immobilier : combien gagne un salarié et un indépendant ?</b></a></div>
 </div>
 </main>
