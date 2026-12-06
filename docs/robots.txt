@@ -1,4 +1,2 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://diagnostic-logement.fr/sitemap.xml

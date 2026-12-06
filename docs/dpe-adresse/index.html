@@ -1,44 +1,8 @@
 <!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="google-site-verification" content="TvT_sLiFv0v2jP-pdjCZZsUcxGgAlXvDD63rj_BiB4s">
-<title>DPE par adresse : retrouver gratuitement le DPE d&#x27;un logement</title>
-<meta name="description" content="Retrouvez gratuitement le DPE d&#x27;un logement à partir de son adresse : classe énergie, date, validité et consommation, d&#x27;après la base officielle de l&#x27;ADEME.">
-<link rel="canonical" href="https://diagnostic-logement.fr/dpe-adresse/">
-
-<meta property="og:type" content="website"><meta property="og:site_name" content="Diagnostic Logement"><meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="DPE par adresse : retrouver gratuitement le DPE d&#x27;un logement"><meta property="og:description" content="Retrouvez gratuitement le DPE d&#x27;un logement à partir de son adresse : classe énergie, date, validité et consommation, d&#x27;après la base officielle de l&#x27;ADEME."><meta property="og:url" content="https://diagnostic-logement.fr/dpe-adresse/">
-<meta property="og:image" content="https://diagnostic-logement.fr/og/dpe-adresse.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="DPE par adresse : retrouver gratuitement le DPE d&#x27;un logement">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://diagnostic-logement.fr/og/dpe-adresse.png">
-<meta name="theme-color" content="#0B6E5C">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=20">
-<script>window.DL_BASE=""</script>
-<script src="/assets/app.js?v=6" defer></script><script src="/assets/assistant.js?v=2" defer></script><script src="/assets/dpe-adresse.js?v=17" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Où trouver le DPE d'un logement ?", "acceptedAnswer": {"@type": "Answer", "text": "Tous les DPE réalisés depuis juillet 2021 sont enregistrés par l'ADEME et publiés en données ouvertes. Cet outil les recherche à partir de l'adresse. Le propriétaire doit aussi remettre le DPE complet lors d'une vente ou d'une location."}}, {"@type": "Question", "name": "Pourquoi je ne trouve pas de DPE à mon adresse ?", "acceptedAnswer": {"@type": "Answer", "text": "Soit aucun DPE n'a été fait depuis juillet 2021, soit l'adresse a été mal saisie par le diagnostiqueur. Les DPE plus anciens ne sont plus valables depuis le 1er janvier 2025 : il faut en refaire un pour vendre ou louer."}}, {"@type": "Question", "name": "Un DPE trouvé ici est-il encore valable ?", "acceptedAnswer": {"@type": "Answer", "text": "Un DPE réalisé depuis juillet 2021 est valable 10 ans. La date de fin de validité est indiquée pour chaque DPE trouvé."}}, {"@type": "Question", "name": "Dans un immeuble, comment savoir quel DPE est le mien ?", "acceptedAnswer": {"@type": "Answer", "text": "Un immeuble peut avoir un DPE par appartement. Repérez le vôtre grâce à la surface, à l'étage et au complément d'adresse indiqués pour chaque DPE."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://diagnostic-logement.fr/"}, {"@type": "ListItem", "position": 2, "name": "DPE d'une adresse", "item": "https://diagnostic-logement.fr/dpe-adresse/"}]}]}</script>
-</head>
-<body>
-<header class="top"><div class="wrap bar">
-<a class="logo" href="/"><i aria-hidden="true"><b style="background:var(--A);width:40%"></b><b style="background:var(--B);width:50%"></b><b style="background:var(--C);width:60%"></b><b style="background:var(--D);width:70%"></b><b style="background:var(--E);width:80%"></b><b style="background:var(--F);width:90%"></b><b style="background:var(--G);width:100%"></b></i><span>Diagnostic Logement</span></a>
-<a class="hd-pro" href="/diagnostiqueurs/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Espace pro</a>
-<a class="btn hd-cta" href="/devis/">Devis gratuits</a>
-</div><nav class="main" aria-label="Menu"><div class="wrap"><a href="/">Quels diagnostics ?</a><a href="/prix-dpe/">Prix du DPE</a><a href="/dpe-adresse/">DPE d'une adresse</a><a href="/dpe-location/">DPE et location</a><a href="/validite-diagnostics/">Validité</a><a href="/guides/">Guides</a><a href="/diagnostic-immobilier/">Par ville</a></div></nav></header>
-<main class="wrap">
-<nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>DPE d&#x27;une adresse</span></nav>
-<div class="narrow"><h1>Trouver le DPE d'un logement par son adresse</h1>
-<p class="lead">Tapez une adresse : vous voyez gratuitement les DPE enregistrés à cette adresse, leur classe énergie, leur date et s'ils sont encore valables.</p>
-<div class="panel" id="dpeadr"><label class="f" for="adr-q">Adresse du logement</label><div class="c-ligne"><input id="adr-q" class="c-saisie" placeholder="Exemple : 12 rue de la République, Lyon" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="adr-l" aria-autocomplete="list"><button type="button" class="c-loc" id="adr-loc">Me localiser</button></div>
-<ul class="c-liste" id="adr-l" role="listbox" hidden></ul><p class="note">Source : base des DPE de l'ADEME (données publiques, DPE réalisés depuis juillet 2021) et Base Adresse Nationale.</p></div>
-<div id="adr-res" aria-live="polite"></div>
-<h2>Questions fréquentes</h2><details class="faq"><summary>Où trouver le DPE d&#x27;un logement ?</summary><p>Tous les DPE réalisés depuis juillet 2021 sont enregistrés par l&#x27;ADEME et publiés en données ouvertes. Cet outil les recherche à partir de l&#x27;adresse. Le propriétaire doit aussi remettre le DPE complet lors d&#x27;une vente ou d&#x27;une location.</p></details><details class="faq"><summary>Pourquoi je ne trouve pas de DPE à mon adresse ?</summary><p>Soit aucun DPE n&#x27;a été fait depuis juillet 2021, soit l&#x27;adresse a été mal saisie par le diagnostiqueur. Les DPE plus anciens ne sont plus valables depuis le 1er janvier 2025 : il faut en refaire un pour vendre ou louer.</p></details><details class="faq"><summary>Un DPE trouvé ici est-il encore valable ?</summary><p>Un DPE réalisé depuis juillet 2021 est valable 10 ans. La date de fin de validité est indiquée pour chaque DPE trouvé.</p></details><details class="faq"><summary>Dans un immeuble, comment savoir quel DPE est le mien ?</summary><p>Un immeuble peut avoir un DPE par appartement. Repérez le vôtre grâce à la surface, à l&#x27;étage et au complément d&#x27;adresse indiqués pour chaque DPE.</p></details>
-<p class="src">Sources : <a href="https://observatoire-dpe-audit.ademe.fr/" rel="noopener">observatoire DPE de l'ADEME</a>, <a href="https://www.data.gouv.fr/dataservices/api-dpe-logements" rel="noopener">API DPE logements (data.gouv.fr)</a>, <a href="https://adresse.data.gouv.fr/" rel="noopener">Base Adresse Nationale</a>.</p></div>
-</main>
-<footer><div class="wrap"><div class="cols">
-<div><b>Outils gratuits</b><a href="/">Quels diagnostics pour mon logement ?</a><a href="/prix-dpe/">Prix d'un DPE</a><a href="/dpe-adresse/">Trouver le DPE d'une adresse</a><a href="/dpe-location/">Puis-je louer mon logement ?</a><a href="/validite-diagnostics/">Validité des diagnostics</a><a href="/guides/">Tous les guides</a></div>
-<div><b>Diagnostic par ville</b><a href="/diagnostic-immobilier/paris/">Paris</a><a href="/diagnostic-immobilier/marseille/">Marseille</a><a href="/diagnostic-immobilier/lyon/">Lyon</a><a href="/diagnostic-immobilier/toulouse/">Toulouse</a><a href="/diagnostic-immobilier/nice/">Nice</a><a href="/diagnostic-immobilier/nantes/">Nantes</a><a href="/diagnostic-immobilier/montpellier/">Montpellier</a><a href="/diagnostic-immobilier/strasbourg/">Strasbourg</a><a href="/diagnostic-immobilier/">Toutes les villes</a></div>
-<div><b>Diagnostic Logement</b><a href="/devis/">Demander des devis</a><a href="/diagnostiqueurs/">Vous êtes diagnostiqueur ?</a><a href="/espace-pro/">Espace pro</a><a href="/partenaires/">Devenir partenaire</a><a href="/mentions-legales/">Mentions légales</a><a href="/confidentialite/">Politique de confidentialité</a><a href="/conditions-utilisation/">Conditions d'utilisation</a><a href="/conditions-professionnels/">Conditions des professionnels</a><a href="/charte-professionnels/">Charte des diagnostiqueurs</a></div>
-</div><p class="note" style="color:#9FB2AE;margin-top:20px">Site indépendant, sans lien avec l'administration. Les règles citées viennent de service-public.gouv.fr et des textes officiels ; la réglementation peut évoluer.</p></div></footer>
-</body>
-</html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Diagnostic Logement a fermé</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://pdfdemarches.fr/">
+<script>location.replace("https://pdfdemarches.fr/")</script>
+<meta http-equiv="refresh" content="0;url=https://pdfdemarches.fr/">
+</head><body><p>Diagnostic Logement a fermé. Retrouvez nos outils pour vos démarches sur <a href="https://pdfdemarches.fr/">PDF Démarches</a>.</p></body></html>
