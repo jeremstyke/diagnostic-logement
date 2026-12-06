@@ -124,7 +124,7 @@ def page(path, title, desc, body, crumbs=None, ld=None, js="", og=None):
 <link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{BASE}/assets/style.css?v=17">
 <script>window.DL_BASE="{BASE}"</script>
-<script src="{BASE}/assets/app.js?v=6" defer></script>{f'<script src="{BASE}/assets/{js}?v=13" defer></script>' if js else ""}
+<script src="{BASE}/assets/app.js?v=6" defer></script>{f'<script src="{BASE}/assets/{js}?v=14" defer></script>' if js else ""}
 {ldj}
 </head>
 <body>
@@ -424,7 +424,7 @@ def build():
 <div class="panel inscr"><h2>Créer mon compte gratuit</h2><div id="pro" data-redirect="{BASE}/espace-pro/"><p class="note">Chargement...</p></div></div>
 </div>{exemple}</section>
 <h2>Comment ça marche</h2>
-<ol class="steps"><li><b>Acceptez la <a href="{BASE}/charte-professionnels/">charte des diagnostiqueurs</a> et créez votre compte avec votre e-mail.</b> Pas de mot de passe : un code vous est envoyé.</li><li><b>Indiquez votre ville, votre rayon d'intervention et votre numéro de certification.</b> Nous le vérifions dans l'annuaire officiel des diagnostiqueurs, en général sous 24 heures.</li><li><b>Recevez une alerte à chaque demande</b> de votre secteur, avec le détail du logement : type, surface, année, diagnostics, délai.</li><li><b>Débloquez les contacts qui vous intéressent.</b> Vous appelez le client et lui envoyez votre devis.</li></ol>
+<ol class="steps"><li><b>Acceptez la <a href="{BASE}/charte-professionnels/">charte des diagnostiqueurs</a> et créez votre compte avec votre e-mail.</b> Pas de mot de passe : un code vous est envoyé.</li><li><b>Indiquez votre ville, votre rayon d'intervention et votre numéro de certification.</b> Nous le vérifions dans l'annuaire officiel des diagnostiqueurs, en général sous 24 heures. Votre compte reste en attente tant que nous ne l'avons pas validé, et nous pouvons vous demander des pièces supplémentaires (attestation de certification, extrait Kbis ou avis de situation SIRET, attestation d'assurance responsabilité civile professionnelle).</li><li><b>Recevez une alerte à chaque demande</b> de votre secteur, avec le détail du logement : type, surface, année, diagnostics, délai.</li><li><b>Débloquez les contacts qui vous intéressent.</b> Vous appelez le client et lui envoyez votre devis.</li></ol>
 <h2>Pourquoi s'inscrire</h2>
 <div class="cards">
 <div class="card"><b>Des demandes qualifiées</b><span>Chaque demande précise le logement et les diagnostics voulus : vous savez avant d'appeler si elle vous intéresse.</span></div>
@@ -436,6 +436,7 @@ def build():
 <h2>Questions fréquentes</h2>
 <details><summary>Combien ça coûte ?</summary><p>L'inscription est gratuite et vos 3 premiers contacts sont offerts. Ensuite, un contact coûte 12 € HT à l'unité, 49 € HT les 5 (9,80 € le contact) ou 89 € HT les 10 (8,90 € le contact), sans abonnement ni engagement.</p></details>
 <details><summary>Pourquoi vérifier mon numéro de certification ?</summary><p>Seul un diagnostiqueur certifié peut réaliser des diagnostics immobiliers. Nous vérifions chaque numéro dans l'annuaire officiel du ministère du Logement avant d'activer le compte : c'est ce qui garantit la qualité du service pour les clients et pour vous.</p></details>
+<details><summary>Mon compte est en attente, que se passe-t-il ?</summary><p>Votre compte reste en attente tant que nous ne l'avons pas validé : vous ne voyez pas encore les contacts et ne recevez pas d'alerte. En général, la vérification prend moins de 24 heures. Si votre numéro ne suffit pas, nous pouvons vous demander par e-mail des pièces supplémentaires (attestation de certification, extrait Kbis ou avis de situation SIRET, attestation d'assurance responsabilité civile professionnelle). Vous recevez un e-mail dès que votre compte est activé.</p></details>
 <details><summary>Où viennent les demandes ?</summary><p>De particuliers qui vendent ou louent un logement et qui demandent des devis sur notre site, après avoir utilisé nos outils gratuits (diagnostics obligatoires, prix du DPE, location selon le DPE).</p></details>
 <details><summary>Puis-je supprimer mon compte ?</summary><p>Oui, à tout moment, en un clic depuis votre espace. Vos données sont alors effacées.</p></details>
 <p style="margin-top:28px"><a class="btn" href="#pro">Créer mon compte gratuit</a></p>'''
@@ -445,7 +446,7 @@ def build():
     page("/espace-pro/", "Espace diagnostiqueur", "Connectez-vous à votre espace diagnostiqueur pour voir les demandes de devis de votre secteur.", f'<div class="narrow"><h1>Espace diagnostiqueur</h1><div id="pro"><p class="note">Chargement...</p></div><noscript>Activez JavaScript pour vous connecter.</noscript></div>', [("Espace pro", "")], js="pro.js")
 
     # Légal (5 déc 2026, Jeremy : « il faut absolument politique de confidentialité, mentions légales et tout ça »)
-    MAJ = "Dernière mise à jour : 5 décembre 2026."
+    MAJ = "Dernière mise à jour : 6 décembre 2026."
     CONTACT = "contact@diagnostic-logement.fr"
     page("/mentions-legales/", "Mentions légales", "Mentions légales du site " + NOM + " : éditeur, hébergement, responsabilité.", f"""<div class="narrow legal"><h1>Mentions légales</h1><p class="note">{MAJ}</p>
 <h2>Éditeur du site</h2><p>{NOM} est édité par Jérémy Dacier-Jury, personne physique, 9 passage des Tisserands, 38790 Charantonnay, France.<br>Contact : <a href="mailto:{CONTACT}">{CONTACT}</a>.<br>Directeur de la publication : Jérémy Dacier-Jury.</p>
@@ -527,7 +528,7 @@ def build():
 
     page("/conditions-professionnels/", "Conditions des professionnels", "Conditions d'inscription et d'utilisation de l'espace diagnostiqueur de " + NOM + ".", f"""<div class="narrow legal"><h1>Conditions des professionnels</h1><p class="note">{MAJ}</p>
 <p>Ces conditions s'appliquent aux diagnostiqueurs immobiliers qui créent un compte sur {NOM}. Créer un compte vaut acceptation de ces conditions.</p>
-<h2>1. Inscription et vérification</h2><p>L'inscription est gratuite et réservée aux diagnostiqueurs immobiliers titulaires d'une certification en cours de validité. Le professionnel indique son nom, son numéro de certification et sa zone d'intervention (sa ville et un rayon en kilomètres, et éventuellement des départements entiers). Chaque inscription est vérifiée à la main dans l'annuaire officiel des diagnostiqueurs certifiés avant l'activation du compte. L'éditeur peut refuser, suspendre ou supprimer un compte si la certification ne peut pas être vérifiée, si elle expire ou en cas de plainte sérieuse d'un client.</p>
+<h2>1. Inscription et vérification</h2><p>L'inscription est gratuite et réservée aux diagnostiqueurs immobiliers titulaires d'une certification en cours de validité. Le professionnel indique son nom, son numéro de certification et sa zone d'intervention (sa ville et un rayon en kilomètres, et éventuellement des départements entiers). Chaque inscription est vérifiée à la main dans l'annuaire officiel des diagnostiqueurs certifiés avant l'activation du compte. Le compte reste en attente tant que l'éditeur ne l'a pas validé. L'éditeur peut demander des pièces supplémentaires pour vérifier l'identité et l'activité du professionnel (attestation de certification, extrait Kbis ou avis de situation SIRET, attestation d'assurance responsabilité civile professionnelle) ; sans réponse, le compte peut rester en attente ou être refusé. L'éditeur peut refuser, suspendre ou supprimer un compte si la certification ne peut pas être vérifiée, si elle expire ou en cas de plainte sérieuse d'un client.</p>
 <p>Avant de créer son compte, le professionnel accepte la <a href="{BASE}/charte-professionnels/">charte des diagnostiqueurs</a> ; la date et la version acceptées sont enregistrées. Un manquement à la charte peut entraîner la suspension ou la suppression du compte.</p>
 <h2>2. Les demandes de devis</h2><p>Le professionnel voit les demandes de sa zone d'intervention, sans les coordonnées du client, et reçoit une alerte par e-mail à chaque nouvelle demande. Les coordonnées d'une demande ne sont communiquées qu'à 3 professionnels au maximum.</p>
 <h2>3. Crédits</h2><p>Un crédit correspond à un contact : débloquer les coordonnées d'un client utilise 1 crédit du solde affiché en « contacts disponibles » dans l'espace pro. 3 crédits sont offerts à l'inscription. Il n'y a pas d'abonnement. Les crédits offerts n'ont pas de valeur monétaire et ne sont ni remboursables ni transférables.</p>
