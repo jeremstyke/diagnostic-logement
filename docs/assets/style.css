@@ -253,3 +253,6 @@ form:not(.js-etapes) .d-nav .d-suiv,form:not(.js-etapes) .d-nav .d-prec{display:
 .annu i{display:block;height:12px;border-radius:6px;background:var(--brand);width:var(--p)}
 .annu b{text-align:right;font-variant-numeric:tabular-nums}
 .pv ul{list-style:none;padding:0;margin:10px 0}.pv li{padding:6px 0;border-bottom:1px solid rgba(0,0,0,.08)}
+.pieces .piece{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pieces .piece .btn{flex:none;cursor:pointer;padding:8px 14px}
+.pieces .btn.sec{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}

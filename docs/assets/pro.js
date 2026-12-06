@@ -31,6 +31,37 @@
       });
     };
   }
+  var PIECES = [['certif', 'Attestation de certification', true], ['assurance', 'Attestation d\u2019assurance responsabilité civile professionnelle', true], ['kbis', 'Kbis ou avis de situation SIRET', false]];
+  function piecesHtml(ps, p) {
+    var faits = {}; ps.forEach(function (x) { if (!faits[x.type]) faits[x.type] = x; });
+    var manque = PIECES.filter(function (x) { return x[2] && !faits[x[0]]; }).length;
+    return '<h2 id="pieces">Mes justificatifs</h2><div class="panel pieces">' +
+      '<p class="note">' + (manque && p.statut !== 'valide' ? 'Déposez vos justificatifs pour que nous puissions valider votre compte. ' : '') + 'PDF ou photo (JPG, PNG), 6 Mo au maximum.</p>' +
+      PIECES.map(function (x) {
+        var f = faits[x[0]];
+        return '<div class="piece"><div><b>' + x[1] + '</b>' + (x[2] ? '' : ' <span class="note">(facultatif)</span>') + '<br><span class="note">' + (f ? '\u2713 Reçu le ' + new Date(f.recu).toLocaleDateString('fr-FR') + ' : ' + esc(f.nom || 'fichier') : 'Pas encore déposé') + '</span></div>' +
+          '<label class="btn ' + (f ? 'sec' : '') + '">' + (f ? 'Remplacer' : 'Déposer') + '<input type="file" hidden data-type="' + x[0] + '" accept="application/pdf,image/jpeg,image/png,image/webp,image/*"></label></div>';
+      }).join('') + '<p class="status"></p></div>';
+  }
+  function lierPieces() {
+    var box = document.querySelector('.pieces'); if (!box) return;
+    box.querySelectorAll('input[type=file]').forEach(function (inp) {
+      inp.onchange = function () {
+        var fi = inp.files && inp.files[0], st = box.querySelector('.status'); if (!fi) return;
+        var types = { 'application/pdf': 1, 'image/jpeg': 1, 'image/png': 1, 'image/webp': 1 };
+        if (!types[fi.type]) { st.textContent = 'Format non accepté : envoyez un PDF, un JPG ou un PNG.'; return; }
+        if (fi.size > 6 * 1024 * 1024) { st.textContent = 'Fichier trop lourd (6 Mo au maximum).'; return; }
+        st.textContent = 'Envoi en cours...';
+        var rd = new FileReader();
+        rd.onload = function () {
+          call({ a: 'piece', s: S, type: inp.dataset.type, nom: fi.name, mime: fi.type, data: String(rd.result).split(',')[1] }).then(function (r) {
+            if (r.ok) charger(); else st.textContent = r.error === 'taille' ? 'Fichier trop lourd (6 Mo au maximum).' : r.error === 'format' ? 'Format non accepté : envoyez un PDF, un JPG ou un PNG.' : 'Envoi impossible pour le moment, réessayez.';
+          });
+        };
+        rd.readAsDataURL(fi);
+      };
+    });
+  }
   function charger() {
     box.innerHTML = '<p class="note">Chargement...</p>';
     call({ a: 'moi', s: S }).then(function (r) { if (r.ok) espace(r); else { setS(''); connexion(r.error === 'session' ? '' : 'Erreur, reconnectez-vous.'); } });
@@ -67,7 +98,7 @@
     window.DL_PACK = r.pack || ''; window.DL_UN = r.un || '';
     var merci = /achat=ok/.test(location.search) ? '<div class="ok-box" style="margin-bottom:14px"><b>Merci pour votre achat.</b> Vos contacts sont ajoutés à votre solde automatiquement en moins d\u2019une minute : rechargez la page s\u2019ils n\u2019apparaissent pas encore.</div>' : '';
     box.innerHTML = merci + '<div class="pro-tete"><p>Connecté : <b>' + esc(p.email) + '</b></p><p class="credits"><b>' + p.credits + '</b> contact' + (p.credits > 1 ? 's' : '') + ' disponible' + (p.credits > 1 ? 's' : '') + '</p></div>' +
-      (p.statut === 'valide' ? '' : p.statut === 'attente' ? '<div class="panel" style="border-left:6px solid var(--E)"><b>Vérification en cours.</b> Nous vérifions votre numéro de certification dans l\u2019annuaire officiel des diagnostiqueurs, en général sous 24 heures. Votre compte reste en attente tant que nous ne l\u2019avons pas validé, et nous pouvons vous demander par e-mail des pièces supplémentaires (attestation de certification, Kbis ou SIRET, assurance responsabilité civile professionnelle). Vous recevrez un e-mail dès que votre compte sera activé : vous pourrez alors voir les contacts et recevoir les alertes.</div>'
+      (p.statut === 'valide' ? '' : p.statut === 'attente' ? '<div class="panel" style="border-left:6px solid var(--E)"><b>Vérification en cours.</b> Nous vérifions votre numéro de certification dans l\u2019annuaire officiel des diagnostiqueurs, en général sous 24 heures. Votre compte reste en attente tant que nous ne l\u2019avons pas validé. Pour aller plus vite, déposez vos justificatifs plus bas (attestation de certification et attestation d\u2019assurance responsabilité civile professionnelle). Vous recevrez un e-mail dès que votre compte sera activé : vous pourrez alors voir les contacts et recevoir les alertes.</div>'
         : p.statut === 'refuse' ? '<div class="panel" style="border-left:6px solid var(--warn)"><b>Numéro de certification non vérifié.</b> Corrigez-le dans votre profil ci-dessous : une nouvelle vérification sera lancée.</div>'
         : '<div class="panel" style="border-left:6px solid var(--E)"><b>Dernière étape : complétez votre profil</b> (nom, numéro de certification, ville et rayon d\u2019intervention). Nous vérifions ensuite votre numéro dans l\u2019annuaire officiel des diagnostiqueurs avant d\u2019activer votre compte.</div>') +
       (tous.length ? '<h2>Mes clients</h2><div class="s-resume">' + resume + '</div>' + (clients || '<p class="note">Aucun client en cours : tous sont archivés.</p>') + archives : '') +
@@ -76,17 +107,20 @@
       '<h2>Mon profil</h2><form class="panel" id="f3"><div class="grid2">' +
       '<label class="f">Nom et prénom<input name="nom" required value="' + esc(p.nom) + '"></label><label class="f">Entreprise<input name="entreprise" value="' + esc(p.entreprise) + '"></label>' +
       '<label class="f">Téléphone<input name="tel" type="tel" value="' + esc(p.tel) + '"></label><label class="f">Numéro de certification<input name="certif" required value="' + esc(p.certif) + '"><small class="note">Vérifié par nos soins dans l\u2019annuaire officiel.</small></label>' +
+      '<label class="f">Numéro SIRET<input name="siret" inputmode="numeric" placeholder="14 chiffres" value="' + esc(p.siret || '') + '"></label>' +
       '</div><div class="commune f"><span>Ville où vous êtes basé</span><div class="c-ligne"><input class="c-saisie" value="' + esc(p.ville ? p.ville : '') + '" placeholder="Code postal ou nom de la ville" autocomplete="off"><button type="button" class="c-loc">Me localiser</button></div><ul class="c-liste" hidden></ul><input type="hidden" name="insee" value="' + esc(p.insee) + '"><input type="hidden" name="cp"><input type="hidden" name="ville" value="' + esc(p.ville) + '"></div>' +
       '<div class="grid2"><label class="f">Rayon d\u2019intervention<select name="rayon">' + [10, 20, 30, 50, 80, 120].map(function (k) { return '<option value="' + k + '"' + (k === p.rayon ? ' selected' : '') + '>' + k + ' km</option>'; }).join('') + '</select></label>' +
       '<label class="f">Départements entiers en plus (facultatif)<input name="deps" placeholder="Exemple : 38, 69" value="' + esc(p.deps.join(', ')) + '"></label></div>' +
       '<label class="consent"><input type="checkbox" name="visible"' + (p.visible ? ' checked' : '') + '> <span>Apparaître sur la page de ma ville (nom de l\u2019entreprise, ville et diagnostics, jamais votre e-mail ni votre téléphone). Vous pouvez décocher à tout moment.</span></label>' +
       (p.charte ? '' : '<label class="consent"><input type="checkbox" name="charte"> <span>J\u2019accepte la <a href="' + (window.DL_BASE || '') + '/charte-professionnels/" target="_blank">charte des diagnostiqueurs</a>.</span></label>') + '<button class="btn full">Enregistrer</button><p class="status"></p></form>' +
+      piecesHtml(r.pieces || [], p) +
+      '<p class="note" style="margin-top:18px"><b>Vos données :</b> elles servent uniquement à vérifier votre certification, à gérer votre compte et à vous envoyer les demandes de votre secteur. Vos justificatifs sont stockés dans un espace privé, dans l\u2019Union européenne : seul l\u2019éditeur du site peut les consulter, ils ne sont jamais montrés aux clients ni revendus, et ils sont effacés avec votre compte. <a href="' + (window.DL_BASE || '') + '/confidentialite/#pros">En savoir plus</a></p>' +
       '<p style="margin-top:24px"><button class="lien" id="deco">Me déconnecter</button> · <button class="lien" id="sup" style="color:var(--warn)">Supprimer mon compte</button></p>';
     if (window.dlCommune) window.dlCommune(box.querySelector('#f3 .commune'));
     document.getElementById('f3').onsubmit = function (e) {
       e.preventDefault(); var f = this, st = f.querySelector('.status'); st.textContent = 'Enregistrement...';
       if (!f.insee.value) { st.textContent = 'Choisissez votre ville dans la liste.'; return; } if (f.charte && !f.charte.checked) { st.textContent = 'Acceptez la charte pour continuer.'; return; }
-      call({ a: 'profil', s: S, nom: f.nom.value, entreprise: f.entreprise.value, tel: f.tel.value, certif: f.certif.value, insee: f.insee.value, rayon: f.rayon.value, deps: f.deps.value, visible: !!f.visible.checked, diags: p.diags, charte: !!(f.charte ? f.charte.checked : p.charte) }).then(function (r) { if (r.ok) charger(); else st.textContent = 'Enregistrement impossible.'; });
+      call({ a: 'profil', s: S, nom: f.nom.value, entreprise: f.entreprise.value, tel: f.tel.value, certif: f.certif.value, insee: f.insee.value, rayon: f.rayon.value, deps: f.deps.value, siret: f.siret.value, visible: !!f.visible.checked, diags: p.diags, charte: !!(f.charte ? f.charte.checked : p.charte) }).then(function (r) { if (r.ok) charger(); else st.textContent = 'Enregistrement impossible.'; });
     };
     Array.prototype.forEach.call(box.querySelectorAll('.client'), function (c) {
       var id = c.getAttribute('data-c'), ta = c.querySelector('textarea'), st = c.querySelector('.status'), tm;
@@ -116,6 +150,7 @@
         });
       };
     });
+    lierPieces();
     document.getElementById('deco').onclick = function () { call({ a: 'deconnexion', s: S }); setS(''); connexion(); };
     document.getElementById('sup').onclick = function () {
       var b = this; if (b.getAttribute('data-ok')) { call({ a: 'supprimer', s: S }).then(function () { setS(''); box.innerHTML = '<div class="ok-box">Votre compte et vos données ont été supprimés.</div>'; }); }
