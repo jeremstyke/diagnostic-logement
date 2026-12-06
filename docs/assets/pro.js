@@ -4,6 +4,8 @@
   var box = document.getElementById('pro');
   if (!box) return;
   var S = ''; try { S = localStorage.getItem('dl_s') || ''; } catch (e) {}
+  // Code partenaire passé dans le lien (?code=XXX), gardé jusqu'à l'enregistrement du profil.
+  var CODE = ''; try { var mc = /[?&]code=([A-Za-z0-9_-]{2,30})/.exec(location.search); if (mc) localStorage.setItem('dl_code', mc[1].toUpperCase()); CODE = localStorage.getItem('dl_code') || ''; } catch (e) {}
   var email = '', charte = false;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function call(d) { return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) }).then(function (r) { return r.json(); }).catch(function () { return { error: 'reseau' }; }); }
@@ -107,6 +109,7 @@
       '<h2>Mon profil</h2><form class="panel" id="f3"><div class="grid2">' +
       '<label class="f">Nom et prénom<input name="nom" required value="' + esc(p.nom) + '"></label><label class="f">Entreprise<input name="entreprise" value="' + esc(p.entreprise) + '"></label>' +
       '<label class="f">Téléphone<input name="tel" type="tel" value="' + esc(p.tel) + '"></label><label class="f">Numéro de certification<input name="certif" required value="' + esc(p.certif) + '"><small class="note">Vérifié par nos soins dans l\u2019annuaire officiel.</small></label>' +
+      (p.code_partenaire ? '' : '<label class="f">Code partenaire (facultatif)<input name="code" autocomplete="off" placeholder="Donné par votre centre de formation" value="' + esc(CODE) + '"><small class="note">Des contacts offerts en plus, une seule fois.</small></label>') +
       '<label class="f">Numéro SIRET<input name="siret" inputmode="numeric" placeholder="14 chiffres" value="' + esc(p.siret || '') + '"></label>' +
       '</div><div class="commune f"><span>Ville où vous êtes basé</span><div class="c-ligne"><input class="c-saisie" value="' + esc(p.ville ? p.ville : '') + '" placeholder="Code postal ou nom de la ville" autocomplete="off"><button type="button" class="c-loc">Me localiser</button></div><ul class="c-liste" hidden></ul><input type="hidden" name="insee" value="' + esc(p.insee) + '"><input type="hidden" name="cp"><input type="hidden" name="ville" value="' + esc(p.ville) + '"></div>' +
       '<div class="grid2"><label class="f">Rayon d\u2019intervention<select name="rayon">' + [10, 20, 30, 50, 80, 120].map(function (k) { return '<option value="' + k + '"' + (k === p.rayon ? ' selected' : '') + '>' + k + ' km</option>'; }).join('') + '</select></label>' +
@@ -120,7 +123,10 @@
     document.getElementById('f3').onsubmit = function (e) {
       e.preventDefault(); var f = this, st = f.querySelector('.status'); st.textContent = 'Enregistrement...';
       if (!f.insee.value) { st.textContent = 'Choisissez votre ville dans la liste.'; return; } if (f.charte && !f.charte.checked) { st.textContent = 'Acceptez la charte pour continuer.'; return; }
-      call({ a: 'profil', s: S, nom: f.nom.value, entreprise: f.entreprise.value, tel: f.tel.value, certif: f.certif.value, insee: f.insee.value, rayon: f.rayon.value, deps: f.deps.value, siret: f.siret.value, visible: !!f.visible.checked, diags: p.diags, charte: !!(f.charte ? f.charte.checked : p.charte) }).then(function (r) { if (r.ok) charger(); else st.textContent = 'Enregistrement impossible.'; });
+      call({ a: 'profil', s: S, nom: f.nom.value, entreprise: f.entreprise.value, tel: f.tel.value, certif: f.certif.value, insee: f.insee.value, rayon: f.rayon.value, deps: f.deps.value, siret: f.siret.value, code: f.code ? f.code.value : '', visible: !!f.visible.checked, diags: p.diags, charte: !!(f.charte ? f.charte.checked : p.charte) }).then(function (r) {
+        if (r.ok && r.code === 'invalide') { st.textContent = 'Profil enregistré, mais ce code partenaire n\u2019existe pas. Vérifiez-le.'; return; }
+        if (r.ok) { if (r.code === 'ok') { CODE = ''; try { localStorage.removeItem('dl_code'); } catch (e) {} } charger(); } else st.textContent = 'Enregistrement impossible.';
+      });
     };
     Array.prototype.forEach.call(box.querySelectorAll('.client'), function (c) {
       var id = c.getAttribute('data-c'), ta = c.querySelector('textarea'), st = c.querySelector('.status'), tm;
