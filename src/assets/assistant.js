@@ -27,15 +27,16 @@
 
   var SUG = {
     proprio: ['Quels diagnostics pour vendre ma maison ?', 'Mon logement est classé F, puis-je le louer ?', 'Combien coûte un DPE ?'],
-    pro: ['Comment fonctionne l’inscription ?', 'Combien coûte un contact ?', 'Quels justificatifs fournir ?']
+    pro: ['Comment fonctionne l’inscription ?', 'Combien coûte un contact ?', 'Quels justificatifs fournir ?'],
+    partenaire: ['Je suis un centre de formation, que proposez-vous ?', 'Je suis assureur ou éditeur de logiciel', 'Comment vous contacter ?']
   };
   function dessin() {
-    var tete = '<div class="dla-tete"><b>Assistant</b>' + (profil ? '<button type="button" class="dla-chg">' + (profil === 'pro' ? 'Diagnostiqueur' : 'Particulier') + ' · changer</button>' : '') + '<button type="button" class="dla-x" aria-label="Fermer">×</button></div>';
+    var tete = '<div class="dla-tete"><b>Assistant</b>' + (profil ? '<button type="button" class="dla-chg">' + (profil === 'pro' ? 'Diagnostiqueur' : profil === 'partenaire' ? 'Partenaire' : 'Particulier') + ' · changer</button>' : '') + '<button type="button" class="dla-x" aria-label="Fermer">×</button></div>';
     if (!profil) {
-      pn.innerHTML = tete + '<div class="dla-corps"><p>Bonjour ! Pour bien vous répondre, vous êtes :</p><button type="button" class="dla-choix" data-p="proprio"><b>Propriétaire, locataire ou acheteur</b><span>Diagnostics, DPE, prix, devis</span></button><button type="button" class="dla-choix" data-p="pro"><b>Diagnostiqueur immobilier</b><span>Inscription, contacts, espace pro</span></button></div>';
+      pn.innerHTML = tete + '<div class="dla-corps"><p>Bonjour ! Pour bien vous répondre, vous êtes :</p><button type="button" class="dla-choix" data-p="proprio"><b>Propriétaire, locataire ou acheteur</b><span>Diagnostics, DPE, prix, devis</span></button><button type="button" class="dla-choix" data-p="pro"><b>Diagnostiqueur immobilier</b><span>Inscription, contacts, espace pro</span></button><button type="button" class="dla-choix" data-p="partenaire"><b>Partenaire</b><span>Centre de formation, assureur, logiciel, matériel</span></button></div>';
     } else {
       var msgs = hist.map(function (m) { return '<div class="dla-m ' + (m.role === 'user' ? 'moi' : 'ia') + '">' + (m.role === 'user' ? esc(m.content) : rendu(m.content)) + '</div>'; }).join('');
-      if (!hist.length) msgs = '<div class="dla-m ia">' + (profil === 'pro' ? 'Posez votre question sur l’inscription, les contacts ou votre espace pro.' : 'Posez votre question sur les diagnostics, le DPE ou les prix : je vous oriente vers la bonne page.') + '</div><div class="dla-sug">' + SUG[profil].map(function (s) { return '<button type="button">' + esc(s) + '</button>'; }).join('') + '</div>';
+      if (!hist.length) msgs = '<div class="dla-m ia">' + (profil === 'pro' ? 'Posez votre question sur l’inscription, les contacts ou votre espace pro.' : profil === 'partenaire' ? 'Présentez votre organisme ou posez votre question : je vous explique ce que nous pouvons faire ensemble.' : 'Posez votre question sur les diagnostics, le DPE ou les prix : je vous oriente vers la bonne page.') + '</div><div class="dla-sug">' + SUG[profil].map(function (s) { return '<button type="button">' + esc(s) + '</button>'; }).join('') + '</div>';
       pn.innerHTML = tete + '<div class="dla-corps" id="dla-fil">' + msgs + '</div><form class="dla-f"><input name="q" maxlength="600" placeholder="Votre question" autocomplete="off" aria-label="Votre question"><button class="btn">Envoyer</button></form><p class="dla-note">Réponses générées par une IA, à vérifier. N’écrivez pas de données personnelles.</p>';
       var fil = pn.querySelector('#dla-fil'); fil.scrollTop = fil.scrollHeight;
     }
@@ -52,7 +53,7 @@
     var fil = pn.querySelector('#dla-fil'); fil.insertAdjacentHTML('beforeend', '<div class="dla-m ia dla-att">…</div>'); fil.scrollTop = fil.scrollHeight;
     fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ profil: profil, page: location.pathname, messages: hist.slice(-8) }) })
       .then(function (r) { return r.json(); }).then(function (r) {
-        var t = r && r.text ? r.text : r && r.error === 'limit' ? 'Vous avez atteint la limite de questions pour aujourd’hui. ' + (profil === 'pro' ? 'Écrivez-nous à contact@diagnostic-logement.fr si besoin.' : 'Pour un devis, utilisez le [formulaire de demande](https://diagnostic-logement.fr/devis/).') : 'L’assistant est indisponible pour le moment. ' + (profil === 'pro' ? 'Voir la [page des diagnostiqueurs](https://diagnostic-logement.fr/diagnostiqueurs/).' : 'Vous pouvez [demander vos devis gratuits](https://diagnostic-logement.fr/devis/).');
+        var t = r && r.text ? r.text : r && r.error === 'limit' ? 'Vous avez atteint la limite de questions pour aujourd’hui. ' + (profil !== 'proprio' ? 'Écrivez-nous à contact@diagnostic-logement.fr si besoin.' : 'Pour un devis, utilisez le [formulaire de demande](https://diagnostic-logement.fr/devis/).') : 'L’assistant est indisponible pour le moment. ' + (profil === 'pro' ? 'Voir la [page des diagnostiqueurs](https://diagnostic-logement.fr/diagnostiqueurs/).' : profil === 'partenaire' ? 'Voir la [page partenaires](https://diagnostic-logement.fr/partenaires/#contact).' : 'Vous pouvez [demander vos devis gratuits](https://diagnostic-logement.fr/devis/).');
         hist.push({ role: 'assistant', content: t }); compte('assistant-question');
       }).catch(function () { hist.push({ role: 'assistant', content: 'Connexion impossible, réessayez dans un instant.' }); })
       .then(function () { occupe = false; save(); dessin(); var i = pn.querySelector('input'); if (i) i.focus(); });
