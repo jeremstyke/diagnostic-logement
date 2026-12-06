@@ -220,3 +220,14 @@ form:not(.js-etapes) .d-nav .d-suiv,form:not(.js-etapes) .d-nav .d-prec{display:
 .pack b{display:block;font-size:18px}.pack span{color:var(--muted);font-size:15px}
 .pack-btns{display:flex;flex-wrap:wrap;gap:8px}
 .btn.btn-2{background:var(--card);color:var(--brand);border:2px solid var(--brand)}
+/* Suivi des clients */
+.s-resume{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
+.s-pas{display:inline-block;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:700;color:#fff;background:var(--c)}
+.s-ligne{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.suivi{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.f-lab{display:block;font-weight:700;margin-bottom:8px}
+.s-choix{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.s-b{border:2px solid var(--c);background:var(--card);color:var(--c);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.s-b.on{background:var(--c);color:#fff}
+.s-b:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.suivi textarea{width:100%;box-sizing:border-box}

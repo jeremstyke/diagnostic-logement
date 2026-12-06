@@ -37,20 +37,36 @@
   }
   function espace(r) {
     var p = r.pro;
-    var dem = r.demandes.map(function (d) {
+    var titre = box.parentNode && box.parentNode.querySelector('h2'); if (titre && /Créer mon compte/.test(titre.textContent)) titre.textContent = 'Mon espace pro';
+    var SUIVI = [['a_appeler', 'À appeler', '#5B6770'], ['appele', 'Appelé', '#245D8F'], ['attente', 'En attente de réponse', '#B4531B'], ['relance', 'Relancé par e-mail', '#3A45A8'], ['devis', 'Devis envoyé', '#7A4E9E'], ['gagne', 'Gagné', '#0B6B4F'], ['perdu', 'Perdu', '#8A1C14'], ['non_valable', 'Contact non valable', '#8A1C14']];
+    function libS(k) { for (var i = 0; i < SUIVI.length; i++) if (SUIVI[i][0] === k) return SUIVI[i]; return SUIVI[0]; }
+    function tete(d) {
       var dt = new Date(d.cree).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-      var tete = '<b>' + esc(L(d.type)) + ' ' + esc(d.surface) + ' m² à ' + esc(d.ville) + ' (' + esc(d.cp) + ')</b>' + (d.dist != null ? ' <span class="dist">à ' + d.dist + ' km</span>' : '') + '<br><span class="note">' + dt + ' · ' + esc(L(d.op)) + ' · construit ' + esc(L(d.annee)) + ' · ' + esc(L(d.delai)) + '</span><br>Diagnostics : ' + esc((d.diags || []).map(L).join(', ') || 'non précisé');
-      var bas = d.debloquee ? '<div class="ok-box" style="margin-top:8px"><b>' + esc(d.nom) + '</b><br><a href="tel:' + esc(d.tel) + '">' + esc(d.tel) + '</a> · <a href="mailto:' + esc(d.email) + '">' + esc(d.email) + '</a>' + (d.message ? '<br>' + esc(d.message) : '') + '</div>'
-        : d.complet ? '<p class="note">Déjà prise par 3 diagnostiqueurs.</p>'
+      return '<b>' + esc(L(d.type)) + ' ' + esc(d.surface) + ' m² à ' + esc(d.ville) + ' (' + esc(d.cp) + ')</b>' + (d.dist != null ? ' <span class="dist">à ' + d.dist + ' km</span>' : '') + '<br><span class="note">' + dt + ' · ' + esc(L(d.op)) + ' · construit ' + esc(L(d.annee)) + ' · ' + esc(L(d.delai)) + '</span><br>Diagnostics : ' + esc((d.diags || []).map(L).join(', ') || 'non précisé');
+    }
+    var mes = r.demandes.filter(function (d) { return d.debloquee; });
+    var autres = r.demandes.filter(function (d) { return !d.debloquee; });
+    var compte = {}; mes.forEach(function (d) { compte[d.suivi] = (compte[d.suivi] || 0) + 1; });
+    var resume = SUIVI.filter(function (x) { return compte[x[0]]; }).map(function (x) { return '<span class="s-pas" style="--c:' + x[2] + '">' + compte[x[0]] + ' ' + esc(x[1].toLowerCase()) + '</span>'; }).join('');
+    var clients = mes.map(function (d) {
+      var st = libS(d.suivi);
+      return '<div class="demande client" data-c="' + d.id + '"><div class="s-ligne"><span class="s-pas" style="--c:' + st[2] + '">' + esc(st[1]) + '</span>' + (d.suivi_le ? '<span class="note">mis à jour le ' + new Date(d.suivi_le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + '</span>' : '') + '</div>' + tete(d) +
+        '<div class="ok-box" style="margin-top:8px"><b>' + esc(d.nom) + '</b><br><a href="tel:' + esc(d.tel) + '">' + esc(d.tel) + '</a> · <a href="mailto:' + esc(d.email) + '">' + esc(d.email) + '</a>' + (d.message ? '<br>' + esc(d.message) : '') + '</div>' +
+        '<div class="suivi"><span class="f-lab">Où en êtes-vous avec ce client ?</span><div class="s-choix">' + SUIVI.map(function (x) { return '<button type="button" class="s-b' + (x[0] === d.suivi ? ' on' : '') + '" data-s="' + x[0] + '" style="--c:' + x[2] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>' +
+        '<label class="f">Note pour vous (privée)<textarea rows="2" maxlength="1000" placeholder="Exemple : rappeler mardi, devis 290 € envoyé">' + esc(d.note || '') + '</textarea></label><p class="status note"></p></div></div>';
+    }).join('');
+    var dem = autres.map(function (d) {
+      var bas = d.complet ? '<p class="note">Déjà prise par 3 diagnostiqueurs.</p>'
         : '<button class="btn" data-id="' + d.id + '" style="margin-top:8px">Débloquer ce contact</button> <span class="note">' + d.pris + ' sur 3 déjà pris</span>';
-      return '<div class="demande">' + tete + bas + '</div>';
-    }).join('') || '<p>' + (p.deps.length || p.insee ? 'Aucune demande dans votre zone pour l’instant. Vous recevez un e-mail dès qu’une demande arrive.' : 'Indiquez votre ville et votre rayon ci-dessous pour voir les demandes de votre secteur.') + '</p>';
+      return '<div class="demande">' + tete(d) + bas + '</div>';
+    }).join('') || '<p>' + (p.deps.length || p.insee ? (mes.length ? 'Aucune nouvelle demande dans votre zone pour l’instant.' : 'Aucune demande dans votre zone pour l’instant.') + ' Vous recevez un e-mail dès qu’une demande arrive.' : 'Indiquez votre ville et votre rayon ci-dessous pour voir les demandes de votre secteur.') + '</p>';
     window.DL_PACK = r.pack || ''; window.DL_UN = r.un || '';
     var merci = /achat=ok/.test(location.search) ? '<div class="ok-box" style="margin-bottom:14px"><b>Merci pour votre achat.</b> Vos contacts sont ajoutés à votre solde automatiquement en moins d\u2019une minute : rechargez la page s\u2019ils n\u2019apparaissent pas encore.</div>' : '';
     box.innerHTML = merci + '<div class="pro-tete"><p>Connecté : <b>' + esc(p.email) + '</b></p><p class="credits"><b>' + p.credits + '</b> contact' + (p.credits > 1 ? 's' : '') + ' disponible' + (p.credits > 1 ? 's' : '') + '</p></div>' +
       (p.statut === 'valide' ? '' : p.statut === 'attente' ? '<div class="panel" style="border-left:6px solid var(--E)"><b>Vérification en cours.</b> Nous vérifions votre numéro de certification dans l\u2019annuaire officiel des diagnostiqueurs, en général sous 24 heures. Vous recevrez un e-mail dès que votre compte sera activé : vous pourrez alors voir les contacts et recevoir les alertes.</div>'
         : p.statut === 'refuse' ? '<div class="panel" style="border-left:6px solid var(--warn)"><b>Numéro de certification non vérifié.</b> Corrigez-le dans votre profil ci-dessous : une nouvelle vérification sera lancée.</div>'
         : '<div class="panel" style="border-left:6px solid var(--E)"><b>Dernière étape : complétez votre profil</b> (nom, numéro de certification, ville et rayon d\u2019intervention). Nous vérifions ensuite votre numéro dans l\u2019annuaire officiel des diagnostiqueurs avant d\u2019activer votre compte.</div>') +
+      (mes.length ? '<h2>Mes clients</h2><div class="s-resume">' + resume + '</div>' + clients : '') +
       '<h2>Demandes de votre secteur</h2><div id="dem">' + dem + '</div>' +
       (r.pack || r.un || r.dix ? '<div class="pack"><div><b>Acheter des contacts</b><span>1 contact = les coordonnées complètes d\u2019un client de votre secteur (nom, téléphone, e-mail, détails du bien). Sans abonnement, ajoutés tout de suite à votre solde, facture disponible.</span></div><div class="pack-btns">' + (r.un ? '<a class="btn btn-2" href="' + esc(r.un) + '" rel="noopener">1 contact : 12 € HT</a>' : '') + (r.pack ? '<a class="btn btn-2" href="' + esc(r.pack) + '" rel="noopener">5 contacts : 49 € HT <small>(9,80 € l\u2019unité)</small></a>' : '') + (r.dix ? '<a class="btn" href="' + esc(r.dix) + '" rel="noopener">10 contacts : 89 € HT <small>(8,90 € l\u2019unité)</small></a>' : '') + '</div></div>' : '<p class="note">Vos 3 premiers contacts sont offerts.</p>') +
       '<h2>Mon profil</h2><form class="panel" id="f3"><div class="grid2">' +
@@ -67,6 +83,21 @@
       if (!f.insee.value) { st.textContent = 'Choisissez votre ville dans la liste.'; return; } if (f.charte && !f.charte.checked) { st.textContent = 'Acceptez la charte pour continuer.'; return; }
       call({ a: 'profil', s: S, nom: f.nom.value, entreprise: f.entreprise.value, tel: f.tel.value, certif: f.certif.value, insee: f.insee.value, rayon: f.rayon.value, deps: f.deps.value, charte: !!(f.charte ? f.charte.checked : p.charte) }).then(function (r) { if (r.ok) charger(); else st.textContent = 'Enregistrement impossible.'; });
     };
+    Array.prototype.forEach.call(box.querySelectorAll('.client'), function (c) {
+      var id = c.getAttribute('data-c'), ta = c.querySelector('textarea'), st = c.querySelector('.status'), tm;
+      function save(statut) {
+        var on = c.querySelector('.s-b.on'), cur = statut || (on ? on.getAttribute('data-s') : 'a_appeler');
+        if (cur === 'non_valable' && statut && !confirm('Signaler ce contact comme non valable ? Nous vérifions, puis nous vous recréditons le contact si c\u2019est justifié (dans les 7 jours suivant le déblocage).')) return;
+        st.textContent = 'Enregistrement...';
+        call({ a: 'suivi', s: S, id: id, suivi: cur, note: ta.value }).then(function (r) {
+          if (!r.ok) { st.textContent = 'Enregistrement impossible.'; return; }
+          st.textContent = 'Enregistré.';
+          if (statut) charger();
+        });
+      }
+      Array.prototype.forEach.call(c.querySelectorAll('.s-b'), function (b) { b.onclick = function () { save(b.getAttribute('data-s')); }; });
+      ta.oninput = function () { clearTimeout(tm); st.textContent = ''; tm = setTimeout(function () { save(); }, 900); };
+    });
     Array.prototype.forEach.call(box.querySelectorAll('button[data-id]'), function (b) {
       b.onclick = function () {
         b.disabled = true;
