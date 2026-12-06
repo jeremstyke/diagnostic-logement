@@ -357,14 +357,14 @@ def build():
 
     # Devis
     body = f'<div class="narrow"><h1>Devis de diagnostic immobilier gratuits</h1><p class="lead">Décrivez votre logement : jusqu\'à 3 diagnostiqueurs certifiés de votre secteur vous envoient leur devis. Gratuit, sans engagement.</p>{form_devis()}</div>'
-    urls.append(page("/devis/", "Devis diagnostic immobilier gratuit : jusqu'à 3 diagnostiqueurs certifiés", "Recevez gratuitement jusqu'à 3 devis de diagnostiqueurs certifiés près de chez vous pour votre DPE et vos diagnostics de vente ou de location.", body, [("Devis gratuits", "")], og=("Jusqu'à 3 devis de diagnostiqueurs vérifiés", 'Devis gratuits')))
+    urls.append(page("/devis/", "Devis diagnostic immobilier et DPE gratuit : 3 diagnostiqueurs certifiés", "Recevez gratuitement jusqu'à 3 devis de diagnostiqueurs certifiés près de chez vous pour votre DPE et vos diagnostics de vente ou de location.", body, [("Devis gratuits", "")], og=("Jusqu'à 3 devis de diagnostiqueurs vérifiés", 'Devis gratuits')))
 
     # Villes
     body = f'<h1>Diagnostic immobilier par ville</h1><p class="lead">Choisissez votre ville pour connaître les diagnostics à prévoir et recevoir des devis de diagnostiqueurs certifiés du secteur.</p>{villes_html}'
     urls.append(page("/diagnostic-immobilier/", "Diagnostic immobilier par ville : devis de diagnostiqueurs certifiés", "Trouvez un diagnostiqueur immobilier certifié dans votre ville et recevez jusqu'à 3 devis gratuits.", body, [("Par ville", "")], og=('Diagnostic immobilier dans votre ville', 'Devis gratuits')))
     for i, (v, dep) in enumerate(VILLES):
         voisines = [x for x, d in VILLES if d == dep and x != v] or [x for x, _ in VILLES[max(0, i - 2):i + 3] if x != v][:3]
-        body = f'''<h1>Diagnostic immobilier à {e(v)}</h1>
+        body = f'''<h1>Diagnostic immobilier et DPE à {e(v)}</h1>
 <p class="lead">Vous vendez ou louez un logement à {e(v)} ({dep}) ? Voyez les diagnostics obligatoires pour votre bien, puis recevez jusqu'à 3 devis de diagnostiqueurs certifiés qui interviennent à {e(v)}.</p>
 {form_devis(v)}
 <div class="narrow">
@@ -376,7 +376,7 @@ def build():
 {('<h2>Autres villes proches</h2><p>' + " · ".join(f'<a href="{BASE}/diagnostic-immobilier/{slug(x)}/">{e(x)}</a>' for x in voisines) + '</p>') if voisines else ''}
 </div>'''
         OGV = (f"Diagnostic immobilier à {v}", "Devis gratuits")
-        urls.append(page(f"/diagnostic-immobilier/{slug(v)}/", f"Diagnostic immobilier à {v} : devis gratuits de diagnostiqueurs certifiés", f"DPE, amiante, plomb, électricité à {v} ({dep}) : diagnostics obligatoires, prix moyens et jusqu'à 3 devis gratuits de diagnostiqueurs certifiés.", body, [("Par ville", "/diagnostic-immobilier/"), (v, "")], og=OGV))
+        urls.append(page(f"/diagnostic-immobilier/{slug(v)}/", f"Diagnostic immobilier et DPE à {v} : prix et devis gratuits", f"DPE, amiante, plomb, électricité à {v} ({dep}) : diagnostics obligatoires, prix moyens et jusqu'à 3 devis gratuits de diagnostiqueurs certifiés.", body, [("Par ville", "/diagnostic-immobilier/"), (v, "")], og=OGV))
 
     # Diagnostiqueurs : page de recrutement
     exemple = '<div class="demande ex"><span class="ex-tag">Exemple de demande</span><b>Maison de 110 m² à Vienne (38200)</b><br><span class="note">Vente · construite entre 1949 et 1997 · sous 15 jours</span><br>Diagnostics : DPE, amiante, électricité, gaz, termites<br><span class="btn" style="margin-top:10px;pointer-events:none">Débloquer ce contact</span></div>'
@@ -402,7 +402,7 @@ def build():
 <details><summary>Où viennent les demandes ?</summary><p>De particuliers qui vendent ou louent un logement et qui demandent des devis sur notre site, après avoir utilisé nos outils gratuits (diagnostics obligatoires, prix du DPE, location selon le DPE).</p></details>
 <details><summary>Puis-je supprimer mon compte ?</summary><p>Oui, à tout moment, en un clic depuis votre espace. Vos données sont alors effacées.</p></details>
 <p style="margin-top:28px"><a class="btn" href="#pro">Créer mon compte gratuit</a></p>'''
-    page("/diagnostiqueurs/", "Diagnostiqueurs immobiliers : recevez des demandes de clients", "Diagnostiqueur immobilier certifié ? Recevez gratuitement les demandes de devis des particuliers de vos départements. Inscription gratuite, 3 contacts offerts, sans abonnement.", body, [("Diagnostiqueurs", "")], js="pro.js", og=('Des clients près de chez vous, sans démarcher', 'Diagnostiqueurs'))
+    page("/diagnostiqueurs/", "Diagnostiqueur immobilier : trouvez des clients près de chez vous", "Diagnostiqueur immobilier certifié ? Recevez gratuitement les demandes de devis des particuliers de vos départements. Inscription gratuite, 3 contacts offerts, sans abonnement.", body, [("Diagnostiqueurs", "")], js="pro.js", og=('Des clients près de chez vous, sans démarcher', 'Diagnostiqueurs'))
 
     page("/annuler-ma-demande/", "Annuler ma demande de devis", "Annuler une demande de devis de diagnostic immobilier.", f'<div class="narrow"><h1>Annuler ma demande de devis</h1><div id="annul"><p class="note">Chargement...</p></div><noscript>Activez JavaScript, ou répondez simplement à l\'e-mail de confirmation pour annuler.</noscript></div>', [("Annuler ma demande", "")], js="annuler.js")
     page("/espace-pro/", "Espace diagnostiqueur", "Connectez-vous à votre espace diagnostiqueur pour voir les demandes de devis de votre secteur.", f'<div class="narrow"><h1>Espace diagnostiqueur</h1><div id="pro"><p class="note">Chargement...</p></div><noscript>Activez JavaScript pour vous connecter.</noscript></div>', [("Espace pro", "")], js="pro.js")

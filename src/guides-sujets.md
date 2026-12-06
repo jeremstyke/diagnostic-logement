@@ -4,6 +4,13 @@ Un guide par jour du lundi au vendredi : prendre le premier « - [ ] », puis le
 Classement mis à jour le 5 déc 2026 d'après les volumes Google France (Keyword Planner) et les suggestions de recherche Google (questions réellement tapées).
 Chaque guide répond d'abord à la question en 2 ou 3 phrases (pour Google et les assistants IA), puis détaille. La FAQ reprend les questions listées entre crochets, mot pour mot quand c'est naturel.
 
+## Priorité 0 : recherches d'achat (ces visiteurs veulent un devis, à publier en premier)
+- [ ] Prix des diagnostics immobiliers en 2026 : tarif du pack vente et location (maison, appartement), prix de chaque diagnostic, comment payer moins (« prix diagnostic immobilier » 1 600/mois, « tarif diagnostic immobilier » 1 300/mois) [combien coûte un diagnostic immobilier ; quel prix diagnostic immobilier ; diagnostic immobilier pas cher] ; lien vers /prix-dpe/ et /devis/
+- [ ] Prix du DPE pour une maison ancienne ou un appartement : ce qui fait varier le tarif (« prix dpe maison » 720/mois, « prix dpe maison ancienne » 590/mois, « combien coûte un dpe » 1 300/mois) ; renvoyer vers l'outil /prix-dpe/
+- [ ] Diagnostiqueur immobilier certifié : vérifier sa certification et en trouver un près de chez soi (« diagnostiqueur immobilier certifié » 390/mois) [quel diagnostiqueur immobilier choisir ; qui contacter pour un diagnostic immobilier]
+- [ ] DPE gratuit : est-ce possible ? (simulateurs, DPE déjà fait par l'ancien propriétaire, base ADEME, aides) (« dpe gratuit » 480/mois)
+- [ ] Prix du diagnostic électrique, gaz, amiante et plomb : tarifs moyens 2026 (« diagnostic électrique prix » 480/mois)
+
 ## Priorité 1 : gros volumes
 - [ ] DPE et locataire : vos droits si le logement est classé F ou G (logement indécent, demander des travaux, gel des loyers, quel DPE pour louer en 2026, 2028, 2034) (« dpe locataire », « diagnostic de performance énergétique location » 8 100/mois) [quel dpe pour louer ; quel dpe ne peut plus être loué ; quel dpe pour augmenter le loyer ; le dpe est-il obligatoire pour une location ; depuis quand le dpe est obligatoire pour la location]
 - [ ] État des risques et pollutions (ERP) : le faire soi-même gratuitement sur Géorisques, validité de 6 mois, vente et location (« diagnostic erp », « etat des risques et pollution » 2 900/mois) [état des risques et pollution gratuit ; erp en ligne ; qui fait l'erp]
@@ -21,7 +28,6 @@ Chaque guide répond d'abord à la question en 2 ou 3 phrases (pour Google et le
 - [ ] Diagnostic assainissement non collectif (SPANC) : vente d'une maison avec fosse septique, validité 3 ans, non-conformité (« diagnostic assainissement vente maison » 480/mois) [le diagnostic assainissement est-il obligatoire pour vendre ; assainissement non conforme après achat]
 - [ ] DPE vierge ou sans étiquette : pourquoi et que faire (« dpe vierge » 320/mois) [pourquoi dpe vierge ; que signifie dpe vierge]
 - [ ] Qui paie les diagnostics immobiliers : vendeur, bailleur, locataire, acheteur ?
-- [ ] Prix d'un pack de diagnostics immobiliers pour vendre (maison, appartement) et comment payer moins [quel prix diagnostic immobilier]
 - [ ] Contester un DPE : erreur, opposabilité, recours contre le diagnostiqueur [peut-on contester un dpe ; quel recours contre un diagnostic immobilier ; est-ce que les dpe sont fiables]
 - [ ] Pourquoi mon DPE a changé (nouvelle méthode 2026, attestation ADEME, refaire un DPE) [pourquoi mon dpe a changé ; est-ce que le dpe va changer en 2026 ; pourquoi refaire un dpe]
 - [ ] Audit énergétique ou DPE : quelle différence, l'audit remplace-t-il le DPE ? [quelle différence entre audit énergétique et dpe ; est-ce que l'audit énergétique remplace le dpe ; peut-on vendre sans audit énergétique]
@@ -34,7 +40,6 @@ Chaque guide répond d'abord à la question en 2 ou 3 phrases (pour Google et le
 - [ ] Surface Boutin (location) : calcul et différence avec la surface Carrez [quelle différence entre loi carrez et surface habitable]
 - [ ] Passoire thermique : définition, interdictions et aides pour en sortir [comment savoir si passoire thermique ; quel dpe passoire thermique ; comment louer une passoire thermique]
 - [ ] Gel des loyers des logements F et G : règles et exceptions [quel dpe pour ne pas augmenter le loyer]
-- [ ] Diagnostiqueur certifié : comment vérifier sa certification et son assurance [quel diagnostiqueur immobilier choisir]
 - [ ] Diagnostic mérules : zones concernées et obligations
 - [ ] DPE et vente : un mauvais DPE fait-il baisser le prix ?
 - [ ] Audit énergétique et MaPrimeRénov' : à quoi sert l'audit pour les aides [quelle aide pour un audit énergétique]
